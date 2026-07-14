@@ -1,0 +1,1310 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Fluence Energy (FLNC) — First-Principles Research Dashboard</title>
+<meta name="description" content="Hedge-fund-quality interactive research dashboard for Fluence Energy (NASDAQ: FLNC), the grid-scale battery energy storage integrator. First-principles explainer, segments, data-center pivot, financials, valuation and the bull/bear debate. As-of 2026-07-14." />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================= DESIGN TOKENS */
+:root{
+  --bg:#0a0d12; --bg2:#0d1117; --surface:#14181f; --surface2:#1a1f28; --surface3:#212836;
+  --line:#252c38; --line2:#303845;
+  --ink:#f4f6fb; --ink2:#b7c0cf; --muted:#7f8b9e; --faint:#5a6577;
+  /* validated dark categorical palette (dataviz reference) */
+  --c-blue:#3987e5; --c-aqua:#199e70; --c-yellow:#c98500; --c-green:#1fae4d;
+  --c-violet:#9085e9; --c-red:#e66767; --c-magenta:#d55181; --c-orange:#d95926;
+  /* semantic */
+  --bull:#1fae4d; --bull-ink:#5ee08a; --bear:#e5484d; --bear-ink:#ff7b7f; --neutral:#c98500;
+  --accent:#3987e5; --accent2:#22c3a6;
+  --good:#0ca30c; --warn:#fab219; --serious:#ec835a; --crit:#d03b3b;
+  --grid:#20262f; --axis:#38414f;
+  --radius:14px; --radius-sm:9px;
+  --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 8px 28px rgba(0,0,0,.45);
+  --maxw:1240px;
+  --sans:'Inter',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:66px;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:
+    radial-gradient(1200px 620px at 78% -8%,rgba(57,135,229,.10),transparent 60%),
+    radial-gradient(1000px 560px at 5% 3%,rgba(34,195,166,.07),transparent 55%),
+    var(--bg);
+  color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+h1,h2,h3,h4{line-height:1.15;margin:0;letter-spacing:-.02em;font-weight:800}
+p{margin:0 0 12px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+img{max-width:100%}
+::selection{background:rgba(57,135,229,.35)}
+
+/* ============================================================= LAYOUT */
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px}
+section{padding:58px 0 8px;scroll-margin-top:62px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-kicker{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h2.sec-title{font-size:clamp(23px,3.1vw,34px);margin:2px 0 4px}
+.sec-sub{color:var(--ink2);max-width:920px;font-size:15.5px;margin:8px 0 22px}
+.divider{height:1px;background:linear-gradient(90deg,var(--line),transparent);margin:6px 0 0}
+
+/* ============================================================= NAV */
+header.nav{position:sticky;top:0;z-index:60;backdrop-filter:blur(12px);
+  background:rgba(10,13,18,.82);border-bottom:1px solid var(--line)}
+.nav-in{max-width:var(--maxw);margin:0 auto;padding:9px 22px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.brand .tkr{font-family:var(--mono);font-size:12.5px;color:var(--bg);background:linear-gradient(120deg,var(--accent),var(--accent2));padding:3px 8px;border-radius:6px;font-weight:700}
+.brand .nm{font-size:15px}
+.brand .nm b{color:var(--ink)}
+.navlinks{display:flex;gap:2px;overflow-x:auto;margin-left:auto;scrollbar-width:none;-ms-overflow-style:none}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{color:var(--ink2);font-size:13px;font-weight:600;padding:7px 10px;border-radius:8px;white-space:nowrap;letter-spacing:-.01em}
+.navlinks a:hover{color:var(--ink);background:var(--surface2);text-decoration:none}
+.navlinks a.active{color:var(--ink);background:var(--surface3)}
+.navlinks a.active::after{content:"";display:block;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));margin-top:5px}
+.nav-price{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:13px;font-weight:600;padding-left:6px;border-left:1px solid var(--line);margin-left:4px}
+.nav-price .px{color:var(--ink)}
+.nav-price .dn{color:var(--bear-ink)}
+@media(max-width:1080px){.nav-price{display:none}}
+
+/* ============================================================= HERO */
+.hero{padding:40px 0 14px;position:relative}
+.hero-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:26px;align-items:stretch}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(30px,5vw,52px);font-weight:900;letter-spacing:-.033em;margin-bottom:12px}
+.hero h1 .grad{background:linear-gradient(110deg,#7db4ff,#22c3a6 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-lede{font-size:17px;color:var(--ink2);max-width:640px}
+.tagrow{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.tag{font-size:12px;font-weight:600;color:var(--ink2);background:var(--surface2);border:1px solid var(--line);padding:5px 11px;border-radius:999px}
+.tag b{color:var(--ink)}
+.rating-badge{display:inline-flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--line2);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;margin-top:6px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.tv-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);min-height:340px;display:flex;flex-direction:column}
+.tv-card .tv-h{display:flex;justify-content:space-between;align-items:center;padding:11px 15px;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink2)}
+.tv-card .tradingview-widget-container{flex:1;min-height:300px}
+
+/* ============================================================= KPI STRIP */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:26px 0 2px}
+@media(max-width:1080px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:linear-gradient(180deg,var(--surface),var(--bg2));border:1px solid var(--line);border-radius:var(--radius-sm);padding:15px 15px 13px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--accent);opacity:.85}
+.kpi.k-bull::before{background:var(--bull)} .kpi.k-bear::before{background:var(--bear)} .kpi.k-warn::before{background:var(--warn)} .kpi.k-aqua::before{background:var(--accent2)} .kpi.k-violet::before{background:var(--c-violet)}
+.kpi .lab{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.03em;text-transform:uppercase}
+.kpi .val{font-size:clamp(22px,2.5vw,30px);font-weight:800;margin-top:7px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.kpi .val .u{font-size:15px;color:var(--ink2);font-weight:700;margin-left:2px}
+.kpi .sub{font-size:12px;color:var(--ink2);margin-top:5px}
+.kpi .sub .up{color:var(--bull-ink)} .kpi .sub .down{color:var(--bear-ink)}
+
+/* ============================================================= CARDS / GRID */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.g-3-2{grid-template-columns:1.5fr 1fr}.g-2-3{grid-template-columns:1fr 1.5fr}
+@media(max-width:860px){.g2,.g3,.g4,.g-3-2,.g-2-3{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px;box-shadow:var(--shadow)}
+.card.pad-lg{padding:22px}
+.card h3{font-size:16.5px;margin-bottom:4px;display:flex;align-items:center;gap:9px}
+.card h3 .ic{font-size:18px;filter:saturate(1.2)}
+.card .ch-sub{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.card-t{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600;font-family:var(--mono);margin-bottom:9px}
+
+/* chart holder */
+.chart-box{position:relative;width:100%}
+.chart-box canvas{max-width:100%}
+.legend-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:12.5px;color:var(--ink2)}
+.legend-row .li{display:flex;align-items:center;gap:6px}
+.legend-row .sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+.src{font-size:11px;color:var(--faint);margin-top:11px;font-style:italic}
+.src b{color:var(--muted);font-style:normal}
+
+/* prose */
+.prose{color:var(--ink2);font-size:15px}
+.prose p{margin:0 0 13px}
+.prose strong,.prose b{color:var(--ink);font-weight:700}
+.prose .hl{color:var(--accent2);font-weight:600}
+.lead-in{border-left:3px solid var(--accent);padding:2px 0 2px 15px;color:var(--ink2);font-size:15px;margin:2px 0 18px}
+.callout{background:var(--surface2);border:1px solid var(--line2);border-radius:10px;padding:14px 16px;font-size:14px;color:var(--ink2);margin:14px 0}
+.callout b{color:var(--ink)}
+.callout.amber{border-color:rgba(250,178,25,.35);background:rgba(250,178,25,.06)}
+.callout.bull{border-color:rgba(31,174,77,.3);background:rgba(31,174,77,.06)}
+.callout.bear{border-color:rgba(229,72,77,.3);background:rgba(229,72,77,.06)}
+
+/* stat inline chips */
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 4px}
+.chip{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 13px;min-width:118px}
+.chip .n{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.chip .l{font-size:11.5px;color:var(--muted);margin-top:1px}
+
+/* tables */
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th,.tbl td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--line)}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl thead th{color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line2)}
+.tbl tbody tr:hover{background:var(--surface2)}
+.tbl td.mono,.tbl th.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.tbl .pos{color:var(--bull-ink)} .tbl .neg{color:var(--bear-ink)}
+.tbl-scroll{overflow-x:auto}
+.rating-pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700}
+.r-buy{background:rgba(31,174,77,.16);color:var(--bull-ink)}
+.r-hold{background:rgba(201,133,0,.18);color:#f0c04a}
+.r-sell{background:rgba(229,72,77,.16);color:var(--bear-ink)}
+
+/* bull / bear */
+.bb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.bb-grid{grid-template-columns:1fr}}
+.bb{border-radius:var(--radius);padding:18px;border:1px solid var(--line)}
+.bb.bull{background:linear-gradient(180deg,rgba(31,174,77,.08),transparent);border-color:rgba(31,174,77,.28)}
+.bb.bear{background:linear-gradient(180deg,rgba(229,72,77,.08),transparent);border-color:rgba(229,72,77,.28)}
+.bb h3{font-size:16px;display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.bb.bull h3{color:var(--bull-ink)} .bb.bear h3{color:var(--bear-ink)}
+.bb ul{margin:0;padding:0;list-style:none}
+.bb li{padding:10px 0;border-top:1px solid var(--line);font-size:13.7px;color:var(--ink2)}
+.bb li:first-child{border-top:none}
+.bb li b{color:var(--ink);display:block;margin-bottom:2px;font-size:13.7px}
+.bb li .cite{color:var(--faint);font-size:11px;font-style:italic}
+
+/* debate row */
+.debate{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px}
+.debate .dt{background:var(--surface2);padding:11px 15px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:9px}
+.debate .db{display:grid;grid-template-columns:1fr 1fr}
+@media(max-width:700px){.debate .db{grid-template-columns:1fr}}
+.debate .db>div{padding:13px 15px;font-size:13px;color:var(--ink2)}
+.debate .db .bl{border-right:1px solid var(--line)}
+.debate .db .tag2{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px;display:block}
+.debate .db .bl .tag2{color:var(--bull-ink)} .debate .db .br .tag2{color:var(--bear-ink)}
+
+/* risk matrix */
+.risk{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.risk .r{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:14px;border-left-width:4px}
+.risk .r .rh{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px;margin-bottom:6px}
+.risk .r .sev{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
+.risk .r p{font-size:12.5px;color:var(--ink2);margin:0}
+.sev-hi{background:rgba(208,59,59,.18);color:#ff8a8a}.sev-md{background:rgba(250,178,25,.16);color:#f2c14e}.sev-lo{background:rgba(31,174,77,.16);color:#5ee08a}
+
+/* first-principles steps */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;counter-reset:s}
+@media(max-width:860px){.steps{grid-template-columns:1fr 1fr}}@media(max-width:520px){.steps{grid-template-columns:1fr}}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:15px;position:relative}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:-11px;left:14px;width:26px;height:26px;border-radius:50%;background:linear-gradient(120deg,var(--accent),var(--accent2));color:#04121f;font-weight:800;display:grid;place-items:center;font-size:13px;font-family:var(--mono)}
+.step h4{font-size:14.5px;margin:8px 0 6px}
+.step p{font-size:12.8px;color:var(--ink2);margin:0}
+
+/* footprint map */
+.map-wrap{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:8px}
+.map-svg{width:100%;height:auto;display:block}
+.foot-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--ink2);margin-top:8px;padding:0 8px 6px}
+.pin{cursor:pointer}
+.pin circle{transition:r .15s}
+.pin:hover circle.hit{r:13}
+.map-tip{position:absolute;pointer-events:none;background:var(--surface3);border:1px solid var(--line2);border-radius:9px;padding:9px 11px;font-size:12px;color:var(--ink);max-width:230px;opacity:0;transition:opacity .12s;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.map-tip b{color:var(--accent2)}
+.site-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:8px}
+.site{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+.site .sn{font-weight:700;font-size:13.5px}.site .sd{font-size:11.8px;color:var(--muted);margin-top:2px}
+
+/* chart.js tooltip is canvas; custom html tooltip */
+#js-tt{position:fixed;pointer-events:none;z-index:80;background:var(--surface3);border:1px solid var(--line2);border-radius:9px;padding:9px 11px;font-size:12.5px;color:var(--ink);opacity:0;transition:opacity .1s;box-shadow:0 10px 30px rgba(0,0,0,.55);min-width:120px}
+#js-tt .tt-t{font-weight:700;margin-bottom:5px;font-size:12px;color:var(--ink)}
+#js-tt .tt-r{display:flex;justify-content:space-between;gap:16px;font-variant-numeric:tabular-nums}
+#js-tt .tt-r .k{color:var(--ink2);display:flex;align-items:center;gap:6px}
+#js-tt .tt-r .sw{width:9px;height:9px;border-radius:2px}
+
+/* misc */
+.pill-row{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0}
+.pill{font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);color:var(--ink2)}
+.two-col{columns:2;column-gap:26px}@media(max-width:720px){.two-col{columns:1}}
+footer{border-top:1px solid var(--line);margin-top:52px;padding:26px 0 60px;color:var(--muted);font-size:12.5px}
+footer .disc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:18px;color:var(--ink2);font-size:12.5px}
+.anchor-top{position:fixed;right:18px;bottom:18px;z-index:70;background:var(--surface3);border:1px solid var(--line2);border-radius:50%;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .2s;font-size:18px;color:var(--ink)}
+.anchor-top.show{opacity:.9}
+.scrollspy-progress{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));z-index:70;width:0}
+.fade{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.fade.in{opacity:1;transform:none}
+.na{color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="scrollspy-progress" id="spy"></div>
+
+<!-- ===================================================== NAV -->
+<header class="nav">
+  <div class="nav-in">
+    <div class="brand">
+      <span class="tkr">FLNC</span>
+      <span class="nm"><b>Fluence Energy</b> · Research</span>
+    </div>
+    <nav class="navlinks" id="navlinks">
+      <a href="#summary">Summary</a>
+      <a href="#bess101">BESS 101</a>
+      <a href="#business">Business</a>
+      <a href="#products">Products</a>
+      <a href="#datacenter">Data Center</a>
+      <a href="#competition">Competition</a>
+      <a href="#backlog">Backlog</a>
+      <a href="#financials">Financials</a>
+      <a href="#drivers">Drivers</a>
+      <a href="#valuation">Valuation</a>
+      <a href="#bullbear">Bull / Bear</a>
+      <a href="#risks">Risks</a>
+      <a href="#footprint">Footprint</a>
+      <a href="#ratings">Ratings</a>
+    </nav>
+    <div class="nav-price">
+      <span class="px" id="navpx">$15.16</span>
+      <span class="dn" id="navchg">snapshot</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<!-- ===================================================== HERO -->
+<section class="hero" id="top">
+  <div class="hero-grid">
+    <div>
+      <div class="tagrow">
+        <span class="tag">NASDAQ: <b>FLNC</b></span>
+        <span class="tag">Grid-scale <b>battery storage</b> integrator</span>
+        <span class="tag">FY-end <b>Sep 30</b></span>
+        <span class="tag">Snapshot <b>14 Jul 2026</b></span>
+      </div>
+      <h1>The <span class="grad">grid-scale battery</span> integrator — priced between a data-center dream and a margin problem.</h1>
+      <p class="hero-lede">Fluence builds, wires and runs utility-scale battery energy storage systems (BESS) — the giant lithium "shock absorbers" that store cheap/renewable power and release it when the grid needs it. It is the Western <b>pure-play integrator</b>: it doesn't make battery cells, it engineers, integrates and software-wraps them. This dashboard explains the business from first principles and lays out the full bull/bear debate — sell-side price targets currently span <b style="color:var(--bear-ink)">$9 (UBS, Sell)</b> to <b style="color:var(--bull-ink)">$28 (Canaccord, Buy)</b>.</p>
+      <div class="pill-row">
+        <span class="pill">Founded 2018 · Siemens + AES JV</span>
+        <span class="pill">IPO Nov 2021</span>
+        <span class="pill">CEO Julian Nebreda</span>
+        <span class="pill">~48 markets</span>
+        <span class="pill">18.9 GWh installed</span>
+      </div>
+    </div>
+    <div class="tv-card">
+      <div class="tv-h"><span>NASDAQ:FLNC · live price</span><span class="mono">TradingView</span></div>
+      <div class="tradingview-widget-container" id="tvchart"></div>
+    </div>
+  </div>
+
+  <!-- KPI STRIP -->
+  <div class="kpis">
+    <div class="kpi k-aqua">
+      <div class="lab">Share price · 14 Jul 26</div>
+      <div class="val"><span data-target="15.16" data-dec="2" data-pre="$">$0.00</span></div>
+      <div class="sub">EV ≈ $2.24bn · NTM EV/Sales <b>0.60×</b></div>
+    </div>
+    <div class="kpi">
+      <div class="lab">Contracted backlog</div>
+      <div class="val"><span data-target="5.6" data-dec="1" data-pre="$" data-suf="bn">$0</span></div>
+      <div class="sub"><span class="up">▲ 14% YoY</span> · covers 100% of FY26 guide</div>
+    </div>
+    <div class="kpi">
+      <div class="lab">FY26E revenue (guide)</div>
+      <div class="val"><span data-target="3.4" data-dec="1" data-pre="$" data-suf="bn">$0</span></div>
+      <div class="sub">Range $3.2–3.6bn · ~80% is H2-weighted</div>
+    </div>
+    <div class="kpi k-violet">
+      <div class="lab">Global pipeline</div>
+      <div class="val"><span data-target="31.5" data-dec="1" data-pre="$" data-suf="bn">$0</span></div>
+      <div class="sub">147 GWh · +35% YTD · US 61%</div>
+    </div>
+    <div class="kpi k-warn">
+      <div class="lab">Data-center pipeline</div>
+      <div class="val"><span data-target="12" data-dec="0" data-suf=" GWh">0</span></div>
+      <div class="sub"><span class="up">▲ 30% q/q</span> · 2 hyperscaler MSAs</div>
+    </div>
+    <div class="kpi k-bull">
+      <div class="lab">Total liquidity</div>
+      <div class="val"><span data-target="0.9" data-dec="1" data-pre="$" data-suf="bn">$0</span></div>
+      <div class="sub">$413m cash + $516m facilities</div>
+    </div>
+  </div>
+  <p class="src"><b>Sources:</b> Q2 FY26 10-Q &amp; 8-K (6 May 2026); FY26 guidance 8-K (4 Feb 2026); Canaccord, Roth, RBC, Guggenheim, Mizuho, UBS, HSBC notes. Fundamental figures are an as-of 14 Jul 2026 snapshot from the source documents; the price chart is live via TradingView.</p>
+</section>
+
+<!-- ===================================================== SUMMARY -->
+<section id="summary">
+  <div class="sec-head"><span class="sec-kicker">01 · The 60-second thesis</span></div>
+  <h2 class="sec-title">What you're actually buying, and the debate around it</h2>
+  <p class="sec-sub">Fluence is a bet that the world needs to bolt enormous batteries onto the grid — and that a premium, software-heavy Western integrator can make money doing it despite Chinese cost leadership. The stock sits on a knife-edge between a genuine AI-data-center demand catalyst and a structurally thin-margin, cash-hungry, parent-overhung business model.</p>
+
+  <div class="grid g-3-2">
+    <div class="card pad-lg">
+      <div class="card-t">The business in one paragraph</div>
+      <div class="prose">
+        <p>Fluence designs and delivers <strong>front-of-the-meter</strong> (utility-side, not home) battery systems — think shipping-container-sized battery "stacks" wired into substations and solar/wind farms. It buys lithium cells from third parties (CATL, AESC, others), then adds the engineering, safety systems, power electronics, installation (EPC) and, crucially, its own <span class="hl">Fluence OS</span> control software and <span class="hl">Fluence IQ</span> cloud platform (Mosaic AI market-bidding + Nispera asset management). Hardware is ~<strong>95%</strong> of revenue at low-teens gross margin; Services and Digital are tiny today but carry <strong>20–80%</strong> margins and recur for 15–20 years.</p>
+        <p>The model is <strong>"land and expand"</strong>: sell the battery (land), then attach high-margin service contracts and software (expand). Services attach rate is <strong>83%</strong> across an <strong>18.9 GWh</strong> installed base.</p>
+      </div>
+    </div>
+    <div class="card pad-lg">
+      <div class="card-t">Why the stock moves</div>
+      <ul class="bb" style="border:none;padding:0;margin:0">
+        <li><b>① The data-center pivot</b>Siemens–NVIDIA 136 MW "AI factory" reference design embeds Fluence's Smartstack; 2 hyperscaler MSAs signed. This is the growth optionality that re-rated the stock. <span class="cite">Canaccord, RBC, Needham</span></li>
+        <li><b>② Backlog → margin conversion</b>$5.6bn backlog is not the question; turning it into profit through a thin, execution-sensitive P&amp;L is. <span class="cite">Guggenheim, Jefferies</span></li>
+        <li><b>③ Domestic content / policy</b>FEOC rules + 45X/48E credits push US buyers toward compliant domestic supply — Fluence's lane. <span class="cite">Jefferies, Canaccord</span></li>
+        <li><b>④ Parent &amp; dilution overhang</b>AES (being acquired) + Siemens are oversized holders under pressure to sell. <span class="cite">Seaport, Jefferies</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card bb bull">
+      <h3>▲ The bull one-liner</h3>
+      <p class="prose" style="margin:0">A leadership pure-play in a secular, policy-supported storage boom, now handed an <b>AI-data-center demand channel</b> via NVIDIA/Siemens, with a record backlog, a high-margin software/services flywheel just starting to scale, and a de-risked domestic-content story. If margins grind to high-single-digit EBITDA and DC converts, $23–28 is defensible.</p>
+    </div>
+    <div class="card bb bear">
+      <h3>▼ The bear one-liner</h3>
+      <p class="prose" style="margin:0">A capital-light <b>EPC-like integrator</b> with structurally 10–15% gross margins, a <b>25% cost disadvantage vs Tesla</b> and 100% premium to Chinese kit, lumpy backend-loaded cash flows, recurring execution slips, and a founder base looking for the exit. On EPC multiples it's worth <b>~$9–16</b>, and the DC "TAM" is a sales channel, not new demand.</p>
+    </div>
+  </div>
+  <p class="src"><b>Sources:</b> AlphaSense Company Primer &amp; Bull/Bear Debates (14 Jul 2026); HSBC (8 May 2026); UBS (7 Jul 2026); Needham (2 Jun 2026); Mizuho (11 May 2026).</p>
+</section>
+
+<!-- ===================================================== BESS 101 -->
+<section id="bess101">
+  <div class="sec-head"><span class="sec-kicker">02 · First principles</span></div>
+  <h2 class="sec-title">BESS 101 — grid-scale storage for people who know nothing about batteries</h2>
+  <p class="sec-sub">Assume you know nothing about how electricity or batteries work. Here is everything you need to understand what Fluence sells, why anyone buys it, and where the money and the risk live.</p>
+
+  <div class="card pad-lg" style="margin-bottom:16px">
+    <div class="card-t">The core problem Fluence solves</div>
+    <div class="prose two-col">
+      <p><strong>Electricity must be used the instant it's made.</strong> The grid has to match supply and demand every second. That was manageable when power came from gas/coal plants you could dial up and down. But solar only makes power midday and wind is intermittent — so supply now swings around wildly and often peaks when demand is low.</p>
+      <p><strong>A battery energy storage system (BESS) is a giant rechargeable battery for the grid.</strong> It soaks up cheap/excess power (midday solar, windy nights) and discharges it when power is scarce and expensive (evening peak). It also stabilises the grid in sub-second ways — smoothing frequency, voltage and sudden load swings.</p>
+      <p><strong>Why it's booming:</strong> more renewables = more intermittency to buffer; aging transmission lines are congested and slow to build, so a battery is often cheaper/faster than new wires; and now <span class="hl">AI data centers</span> create violent, spiky power demand that batteries can absorb.</p>
+      <p><strong>How Fluence makes money:</strong> it sells the whole system (batteries + power electronics + controls + install), then earns recurring fees to maintain it and to run software that trades its stored energy into power markets.</p>
+    </div>
+  </div>
+
+  <div class="steps" style="margin:26px 0 8px">
+    <div class="step"><h4>Cells → modules → the "stack"</h4><p>Lithium <b>cells</b> (mostly LFP — lithium-iron-phosphate, cheap &amp; safe) are grouped into <b>modules</b>, then <b>racks</b>, then packed into container-sized <b>enclosures</b>. Fluence's product = a factory-built stack (e.g. Smartstack) you drop on a concrete pad.</p></div>
+    <div class="step"><h4>AC vs DC &amp; the PCS</h4><p>Batteries store <b>DC</b> power; the grid runs on <b>AC</b>. A <b>power conversion system (PCS)</b> / inverter converts between them. "AC systems" bundle it in; "DC blocks" leave it to others. This is a big cost and integration piece.</p></div>
+    <div class="step"><h4>Power (MW) vs Energy (MWh)</h4><p><b>MW</b> = how fast it can push power; <b>MWh</b> = how much it stores (MW × hours). A "200 MW / 800 MWh" system delivers 200 MW for 4 hours. <b>Duration</b> (2h, 4h, 8h) is set by the use-case.</p></div>
+    <div class="step"><h4>FTM vs BTM</h4><p><b>Front-of-the-meter</b> (FTM) = utility/grid-side, huge projects — Fluence's world. <b>Behind-the-meter</b> (BTM) = on a customer's site (home, factory, <b>data center</b>). Fluence declines projects under ~100 MWh.</p></div>
+  </div>
+
+  <div class="grid g2" style="margin-top:22px">
+    <div class="card">
+      <h3><span class="ic">🧱</span> The value chain: build → integrate → operate</h3>
+      <div class="prose" style="font-size:14px">
+        <p><b>Cell makers</b> (CATL, BYD, AESC, Samsung SDI) make the commodity — this is where the manufacturing margin is, and where China dominates. <b>Integrators</b> like Fluence, Tesla, Sungrow and Wärtsilä turn cells into working, safe, grid-connected systems. <b>Developers/utilities/IPPs</b> own and operate the projects.</p>
+        <p>Fluence deliberately <b>does not make cells</b> — it stays "asset-light," sourcing from multiple tier-1 vendors. That insulates it from commodity swings and lets it swap suppliers to meet local content rules, <b>but caps its gross margin</b> because it doesn't capture the cell manufacturing profit. This single choice explains most of the bull/bear debate.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h3><span class="ic">🏛️</span> Policy is a pricing lever (US)</h3>
+      <div class="prose" style="font-size:14px">
+        <p>US tax credits massively shape demand and who wins:</p>
+        <p><b>ITC (§48E)</b> — investment tax credit of ~30% of project cost, with a <b>+10% "domestic content" bonus</b> for enough US-made kit (so up to ~40%). <b>45X</b> — a manufacturing credit ($/kWh) for making cells/modules in the US.</p>
+        <p><b>FEOC / OBBBA</b> — new "Foreign Entity of Concern" rules strip Chinese-linked supply of these credits. That pushes developers toward compliant <b>domestic</b> systems — Fluence's positioning — but also forced Fluence to scramble on cell sourcing (see the Smyrna, TN plant sale to Fixx Energy).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card pad-lg" style="margin-top:16px">
+    <div class="card-t">The $/kWh pricing stack — why "domestic premium" is the whole story</div>
+    <div class="ch-sub">Delivered utility-scale BESS cost by sourcing tier. Chinese kit is far cheaper; US domestic-compliant systems (Fluence's Smartstack) sit at the top — the bet is that policy forces buyers up this ladder.</div>
+    <div class="chart-box" style="height:300px"><canvas data-chart="pricingStack"></canvas></div>
+    <p class="src"><b>Source:</b> Mizuho Securities BESS expert update (8 Jun 2026); Needham (Smartstack $180–200/kWh). Figures $/kWh, delivered; EPC labor adds a further ~$50–100/kWh.</p>
+  </div>
+</section>
+<!-- ===================================================== BUSINESS -->
+<section id="business">
+  <div class="sec-head"><span class="sec-kicker">03 · Business model</span></div>
+  <h2 class="sec-title">Three segments, one flywheel: hardware lands it, software &amp; services keep it</h2>
+  <p class="sec-sub">Fluence reports three segments. One is ~95% of revenue and barely profitable; the other two are tiny but highly profitable and recurring. The entire long-term margin thesis is whether Fluence can grow the small two off the back of the big one.</p>
+
+  <div class="grid g3">
+    <div class="card">
+      <div class="card-t" style="color:var(--c-blue)">~95% of revenue</div>
+      <h3><span class="ic">🔋</span> Energy Storage Products &amp; Solutions</h3>
+      <div class="prose" style="font-size:13.7px">
+        <p>Factory-built, modular battery systems (Gridstack Pro, Smartstack) plus turnkey EPC. This is the hardware engine — high volume, <b>low-teens gross margin</b>, lumpy and milestone-driven.</p>
+        <p class="mono" style="color:var(--muted);font-size:12px">Q2 FY26 rev: $433.6m · 6-mo: $884.5m</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-t" style="color:var(--c-aqua)">~5% · recurring</div>
+      <h3><span class="ic">🛠️</span> Services</h3>
+      <div class="prose" style="font-size:13.7px">
+        <p>Long-term O&amp;M contracts (15–20 yrs): monitoring, maintenance, spare parts, and <b>availability/degradation guarantees</b>, plus battery <b>augmentation</b> (adding pods as cells fade). <b>~20%+ gross margin</b>, <b>83% attach rate</b>.</p>
+        <p class="mono" style="color:var(--muted);font-size:12px">Q2 FY26 rev: $29.4m · 6-mo: $51.9m</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-t" style="color:var(--c-violet)">~0.4% · SaaS</div>
+      <h3><span class="ic">💻</span> Digital Applications</h3>
+      <div class="prose" style="font-size:13.7px">
+        <p>Cloud software: <b>Mosaic</b> (AI market-bidding) + <b>Nispera</b> (asset performance mgmt). Vendor-agnostic — runs on third-party hardware too. <b>70–80% gross margin</b>; the long-term margin hope.</p>
+        <p class="mono" style="color:var(--muted);font-size:12px">Q2 FY26 rev: $1.9m · 6-mo: $3.8m</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g-2-3" style="margin-top:16px">
+    <div class="card">
+      <h3>Revenue mix &amp; the margin ladder</h3>
+      <div class="ch-sub">Segment revenue split (6-mo FY26) vs indicative gross margins. The value is in shifting mix up the ladder.</div>
+      <div class="chart-box" style="height:250px"><canvas data-chart="segMix"></canvas></div>
+      <p class="src"><b>Source:</b> Q2 FY26 10-Q (disaggregated revenue); segment GM ranges per Needham, Jefferies, GS model.</p>
+    </div>
+    <div class="card pad-lg">
+      <div class="card-t">The "land &amp; expand" flywheel</div>
+      <div class="prose" style="font-size:14px">
+        <p><b>1 · LAND</b> — sell the battery system. Embedded in every unit is <span class="hl">Fluence OS</span>, the edge control software that dispatches the battery and connects it to the cloud. This starts a 15–20 year relationship.</p>
+        <p><b>2 · EXPAND (services)</b> — once the system is live, attach an O&amp;M contract. 83% of the fleet does this. Stable, higher-margin cash flow that also protects the asset.</p>
+        <p><b>3 · EXPAND (software)</b> — layer on <span class="hl">Fluence IQ</span>: Mosaic bids the battery into power markets (Evercore: up to 40–50% revenue uplift vs manual), Nispera monitors down to the cell. 70–80% margin, sticky, raises switching costs.</p>
+        <div class="callout"><b>Why it matters:</b> a rival "battery box" wins on price once; Fluence's stack aims to win the <b>15-year relationship</b>. The bear view: utilities may treat software as optional, and hardware deflation could outrun software scaling.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <h3><span class="ic">🧠</span> The software moat, decoded</h3>
+      <div class="prose" style="font-size:13.7px">
+        <p><b>Fluence OS</b> (edge): real-time battery dispatch, thermal &amp; state-of-charge control, safety, and translating grid/ISO signals into battery actions (frequency response, peak shaving). Ships in <b>every</b> deployment.</p>
+        <p><b>Mosaic</b> (cloud): AI bidding into CAISO, ERCOT, Australia's NEM, Japan. Former AES traders cite 65–70% optimization rates, beating human desks by 10–15%.</p>
+        <p><b>Nispera</b> (cloud): asset performance management for wind/solar/storage — anomaly detection, degradation forecasting, down to the individual rack/cell.</p>
+        <p>DNV independently validated <b>99.3% fleet availability</b> across 50 MW+ systems — a credibility weapon in utility bids.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h3><span class="ic">🏢</span> Ownership, governance &amp; the parent overhang</h3>
+      <div class="prose" style="font-size:13.7px">
+        <p>Formed 2018 as a <b>50/50 Siemens + AES joint venture</b>; IPO Nov 2021 ($948m net). Dual-class: <b>AES</b> holds Class B-1 (5 votes/share), <b>Siemens</b> Class A (1 vote). It's a Nasdaq "<b>controlled company</b>" — exempt from some independence rules.</p>
+        <p><b>The overhang:</b> AES agreed (Mar 2026) to be taken private by GIP (BlackRock)/EQT — raising questions on a block-sale of its Fluence stake. A May 2026 secondary sold 23m Class A shares at $21. And if AES's voting power drops below <b>20%</b>, it is no longer bound to buy exclusively from Fluence — a real revenue risk.</p>
+        <p>A dismissed securities class-action (Abramov) and a 2024 Blue Orca short report sit in the history.</p>
+      </div>
+    </div>
+  </div>
+  <p class="src"><b>Sources:</b> FY25 10-K; Q2 FY26 10-Q; 424B7 (13 May 2026); 8-K (15 May 2026); Jefferies AES-merger note (16 Apr 2026); Evercore; DNV press release (9 Jun 2026).</p>
+</section>
+
+<!-- ===================================================== PRODUCTS -->
+<section id="products">
+  <div class="sec-head"><span class="sec-kicker">04 · Product portfolio</span></div>
+  <h2 class="sec-title">One platform family, tuned for every grid job</h2>
+  <p class="sec-sub">Unlike Tesla's single standardized Megapack, Fluence sells an application-specific portfolio. The strategic centerpiece now is <b>Smartstack</b> — a modular "LEGO-brick" system that is also the piece embedded in the NVIDIA/Siemens data-center design.</p>
+  <div class="grid g4">
+    <div class="card">
+      <h3 style="font-size:15px">Smartstack <span class="pill" style="margin-left:auto">Next-gen</span></h3>
+      <div class="prose" style="font-size:13px">
+        <p>Modular <b>split architecture</b> (controls separated from battery pods). Rapid factory assembly; swap/scale cells without redesigning the site. Works with 5+ cell suppliers.</p>
+        <p><b>7.5 &amp; 10 MWh</b> pods · up to <b>~680 MWh/acre</b> · ~30–40% lower TCO than Gridstack · ~$180–200/kWh (US).</p>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:15px">Gridstack Pro</h3>
+      <div class="prose" style="font-size:13px">
+        <p>The workhorse for MW-to-GW FTM grid projects — peaking capacity, frequency regulation, renewable integration. Custom Fluence-designed packs for density &amp; safe delivery.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:15px">Sunstack</h3>
+      <div class="prose" style="font-size:13px">
+        <p><b>DC-coupled</b> for co-located <b>solar-plus-storage</b>. A dedicated DC-DC converter avoids AC conversion losses — better economics for firming solar and time-shifting output.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:15px">Ultrastack</h3>
+      <div class="prose" style="font-size:13px">
+        <p>Built for <b>storage-as-a-transmission-asset (SATA)</b> — meeting strict uptime/cyber standards and delivering synthetic inertia &amp; oscillation damping. Premium pricing, esp. in Europe.</p>
+      </div>
+    </div>
+  </div>
+  <p class="src"><b>Sources:</b> FY25 10-K &amp; 2025 Annual Report; Canaccord (Smartstack density); Needham (Smartstack pricing); press releases (Smartstack 10 MWh, 23 Jun 2026).</p>
+</section>
+<!-- ===================================================== DATA CENTER -->
+<section id="datacenter">
+  <div class="sec-head"><span class="sec-kicker">05 · The value driver</span></div>
+  <h2 class="sec-title">The AI data-center pivot — the catalyst that re-rated the stock</h2>
+  <p class="sec-sub">If Fluence has a "Neutron" — a single narrative the market is really trading — it's this. In mid-2026 the stock jumped <b>~40%</b> when Siemens and NVIDIA put Fluence's battery at the center of a standardized AI-data-center design. The debate is whether this is a genuine new demand vector or, as Needham warns, "a new <b>channel</b>, not a new TAM."</p>
+
+  <div class="grid g-3-2">
+    <div class="card pad-lg">
+      <div class="card-t">Why data centers need batteries — the "shock absorber"</div>
+      <div class="prose" style="font-size:14px">
+        <p>AI training clusters (racks of GPUs) create <b>violent, sub-second swings</b> in power draw — far spikier than normal loads. Slamming those swings straight onto the local grid can damage it and trip protection. A battery sitting <b>behind the meter</b> at the data center absorbs the spikes and smooths what the grid actually sees — a literal shock absorber — while also providing <b>speed-to-power</b> where grid interconnection is the bottleneck.</p>
+        <p>Rule of thumb (Ascend Analytics): <b>0.5–1.0 GWh of storage per 1 GW of compute</b>. As gigawatt-scale AI campuses proliferate, that is a large incremental pull on BESS.</p>
+        <div class="callout amber"><b>The skeptic's frame (Needham):</b> the reference design is an efficient <b>direct-sales channel</b> to hyperscalers, letting Fluence bypass utility procurement — but it does not, by itself, create demand that wasn't going to exist. No binding backlog is attached to the design release.</div>
+      </div>
+    </div>
+    <div class="card pad-lg">
+      <div class="card-t">The Siemens–NVIDIA reference design</div>
+      <div class="prose" style="font-size:13.7px">
+        <p>On ~1 Jun 2026, Siemens published a UL-aligned reference design for a <b>~136 MW "AI factory"</b> built around NVIDIA's <b>DSX Vera Rubin</b> architecture, with nVent (cooling) and Fluence.</p>
+      </div>
+      <div class="chips">
+        <div class="chip"><div class="n">136 MW</div><div class="l">AI-factory blueprint</div></div>
+        <div class="chip"><div class="n">120 MW</div><div class="l">Fluence Smartstack (power)</div></div>
+        <div class="chip"><div class="n">300 MWh</div><div class="l">Fluence Smartstack (energy)</div></div>
+        <div class="chip"><div class="n">Sole</div><div class="l">energy-storage provider</div></div>
+      </div>
+      <div class="prose" style="font-size:13.5px;margin-top:6px"><p>Fluence's Smartstack is embedded directly into the electrical architecture, bill-of-materials and microgrid controls — a standardized slot in every build using the blueprint.</p></div>
+    </div>
+  </div>
+
+  <div class="grid g-2-3" style="margin-top:16px">
+    <div class="card">
+      <h3>Sizing the prize — and the skepticism</h3>
+      <div class="ch-sub">Data-center-related pipeline & the scenario for value-add. Mizuho pegs realistic capture, not the bull-case "unlimited growth."</div>
+      <div class="chart-box" style="height:260px"><canvas data-chart="dcOpp"></canvas></div>
+      <p class="src"><b>Source:</b> RBC (12 GWh DC pipeline, +30% q/q); Mizuho (25–30% net uplift to US BESS by 2030; +$2/sh NPV at ~15% share).</p>
+    </div>
+    <div class="card pad-lg">
+      <div class="card-t">The commercial proof points so far</div>
+      <ul class="bb" style="border:none;padding:0;margin:0">
+        <li><b>2 hyperscaler MSAs signed (FQ2 26)</b>Non-exclusive Master Supply Agreements with two major tech hyperscalers — validating a strategy the buy-side had been skeptical of. <span class="cite">Canaccord, Jefferies</span></li>
+        <li><b>First firm PO expected FQ3 26</b>Management guides the first binding purchase order under the MSAs to land in the current quarter. <span class="cite">Susquehanna</span></li>
+        <li><b>DC pipeline 12 GWh, +30% q/q</b>Inside a total $31.5bn / 147 GWh pipeline. Still "leads," not orders. <span class="cite">RBC</span></li>
+        <li><b>Mizuho: +$2/share, ~15% share by 2030</b>MSAs are early-stage; Fluence must still bid site-by-site. The upside is real but bounded. <span class="cite">Mizuho (Underperform)</span></li>
+      </ul>
+      <div class="callout"><b>Bottom line:</b> a credible ~3-year demand runway and a genuine channel — but conversion to profitable backlog is still to be proven, and every bull thesis leans on it.</div>
+    </div>
+  </div>
+  <p class="src"><b>Sources:</b> Needham flash (2 Jun 2026); Mizuho (1 &amp; 11 May 2026); RBC (11 May 2026); Canaccord "The Nvidia Co-sign" (1 Jun 2026); Susquehanna (7 May 2026).</p>
+</section>
+
+<!-- ===================================================== COMPETITION -->
+<section id="competition">
+  <div class="sec-head"><span class="sec-kicker">06 · Competitive landscape &amp; moat</span></div>
+  <h2 class="sec-title">Where Fluence wins — and where it structurally can't</h2>
+  <p class="sec-sub">Fluence is not the cheapest and never will be — it doesn't make cells. Its edge is integration, software, reliability and domestic-content compliance. The bear case is that hardware is commoditizing and everyone (Chinese OEMs, Tesla, even carmakers) is coming for the same demand.</p>
+
+  <div class="grid g2">
+    <div class="card">
+      <h3>The structural cost gap</h3>
+      <div class="ch-sub">Indexed system cost (expert estimate). Sourcing cells externally leaves Fluence ~25% above Tesla and ~2× a bare Chinese LFP system.</div>
+      <div class="chart-box" style="height:240px"><canvas data-chart="costIndex"></canvas></div>
+      <p class="src"><b>Source:</b> AlphaSense Expert Calls (former AES / EnerVenue) via Company Primer.</p>
+    </div>
+    <div class="card">
+      <h3>US BESS supply vs demand gap</h3>
+      <div class="ch-sub">Domestic compliant supply is scarce vs demand — the window Fluence is trying to exploit before EV-to-BESS conversions flood capacity (~100 GWh by 2028).</div>
+      <div class="chart-box" style="height:240px"><canvas data-chart="supplyGap"></canvas></div>
+      <p class="src"><b>Source:</b> Mizuho BESS expert update (8 Jun 2026); Needham/Jefferies (2028 domestic capacity).</p>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card"><h3 style="font-size:14.5px"><span class="ic">🇨🇳</span> CATL &amp; BYD</h3><p class="prose" style="font-size:12.8px;margin:0">State-backed cell giants with huge scale (500/710 Ah cells) now selling <b>integrated</b> systems at prices Western integrators can't match — "fire-sale" complete systems ~$80/kWh. The core margin threat.</p></div>
+    <div class="card"><h3 style="font-size:14.5px"><span class="ic">🚗</span> Tesla (Megapack)</h3><p class="prose" style="font-size:12.8px;margin:0">Vertically integrated, ~30% storage gross margin, single standardized product. Discounting Megapack up to <b>20%</b> to grab utility share. Fluence counters on portfolio breadth &amp; software, not price.</p></div>
+    <div class="card"><h3 style="font-size:14.5px"><span class="ic">⚡</span> Sungrow / Wärtsilä</h3><p class="prose" style="font-size:12.8px;margin:0">Sungrow = preferred low-cost AC solution for many developers. Wärtsilä = software-capable integrator peer. Both pressure Fluence in the mid-market.</p></div>
+    <div class="card"><h3 style="font-size:14.5px"><span class="ic">🏭</span> EV-to-BESS entrants</h3><p class="prose" style="font-size:12.8px;margin:0">Carmakers repurposing idle EV lines: <b>Ford</b> (Kentucky, ~20 GWh LFP via CATL license by 2028), SK On, Samsung SDI. Swells US supply and erodes Fluence's scarcity premium.</p></div>
+    <div class="card"><h3 style="font-size:14.5px"><span class="ic">🧪</span> New chemistries</h3><p class="prose" style="font-size:12.8px;margin:0">Sodium-ion (Peak Energy, CATL) &amp; zinc-bromide flow target safety/cost/long-duration. Still sub-scale &amp; costly to build, but a long-term threat to LFP.</p></div>
+    <div class="card"><h3 style="font-size:14.5px"><span class="ic">🛡️</span> Fluence's moat</h3><p class="prose" style="font-size:12.8px;margin:0">Integration + <b>Fluence OS/IQ</b> software, <b>99.3%</b> DNV-validated availability, multi-vendor cell sourcing, product breadth, and first-mover domestic-content compliance. Wins complex utility &amp; SATA jobs.</p></div>
+  </div>
+
+  <div class="card pad-lg" style="margin-top:16px">
+    <div class="card-t">Where it wins vs where it can't — the honest SWOT</div>
+    <div class="grid g4" style="gap:14px">
+      <div><div class="tag2" style="color:var(--bull-ink);font-size:11px;font-weight:700;letter-spacing:.06em">STRENGTHS</div><p class="prose" style="font-size:12.5px">Broad specialized portfolio; superior integration &amp; AI software; DNV-verified 99.3% availability; trusted on complex grid energization.</p></div>
+      <div><div class="tag2" style="color:var(--bear-ink);font-size:11px;font-weight:700;letter-spacing:.06em">WEAKNESSES</div><p class="prose" style="font-size:12.5px">~25% cost premium vs Tesla; 100% reliant on third-party cells; uncompetitive on small/BTM jobs (declines &lt;100 MWh); execution slips.</p></div>
+      <div><div class="tag2" style="color:var(--c-blue);font-size:11px;font-weight:700;letter-spacing:.06em">OPPORTUNITIES</div><p class="prose" style="font-size:12.5px">AI data centers via NVIDIA design; §48E domestic-content ITC adder; SATA in Europe; software/services mix-up.</p></div>
+      <div><div class="tag2" style="color:var(--neutral);font-size:11px;font-weight:700;letter-spacing:.06em">THREATS</div><p class="prose" style="font-size:12.5px">Chinese vertical integration; post-2028 domestic oversupply; Tesla discounting; parent divestment; chemistry shifts.</p></div>
+    </div>
+  </div>
+  <p class="src"><b>Sources:</b> Company Primer SWOT; Mizuho, Jefferies, RBC, Needham; AlphaSense Expert Calls.</p>
+</section>
+<!-- ===================================================== BACKLOG -->
+<section id="backlog">
+  <div class="sec-head"><span class="sec-kicker">07 · Demand &amp; order book</span></div>
+  <h2 class="sec-title">Backlog, orders &amp; pipeline — "demand is not the question"</h2>
+  <p class="sec-sub">The order book is the bull's strongest card: a record <b>$5.6bn</b> backlog covers ~100% of the FY26 revenue-guidance midpoint, order intake has doubled, and the total pipeline is <b>$31.5bn / 147 GWh</b>. The bear's retort: a backlog is a promise, not a profit — conversion (on time, at margin) is where Fluence has stumbled.</p>
+
+  <div class="chips" style="margin-bottom:16px">
+    <div class="chip"><div class="n">$5.6bn</div><div class="l">Contracted backlog · +14% YoY</div></div>
+    <div class="chip"><div class="n">1.6×</div><div class="l">FQ1'26 book-to-bill</div></div>
+    <div class="chip"><div class="n">~$2.0bn</div><div class="l">YTD order intake (2× prior yr)</div></div>
+    <div class="chip"><div class="n">~50%</div><div class="l">orders from first-time customers</div></div>
+    <div class="chip"><div class="n">$31.5bn</div><div class="l">pipeline · 147 GWh</div></div>
+    <div class="chip"><div class="n">12 GWh</div><div class="l">data-center pipeline (+30% q/q)</div></div>
+  </div>
+
+  <div class="grid g-3-2">
+    <div class="card">
+      <h3>Backlog &amp; annual order intake</h3>
+      <div class="ch-sub">Backlog has ~2.5×'d since FY22; intake is lumpy (FY25 dipped on delays) but FY26 YTD is running at 2× last year.</div>
+      <div class="chart-box" style="height:290px"><canvas data-chart="backlogTrend"></canvas></div>
+      <p class="src"><b>Source:</b> GS model (FY22A–FY25A backlog/intake); Canaccord/RBC (Q2 FY26 backlog $5.6bn, intake).</p>
+    </div>
+    <div class="card pad-lg">
+      <div class="card-t">Why backlog ≠ guaranteed profit</div>
+      <div class="prose" style="font-size:13.7px">
+        <p><b>Timing:</b> revenue is recognised on project milestones and is <b>~80% back-half weighted</b>. Hitting FY26 needs ~$2.5bn recognised in H2 — on schedule.</p>
+        <p><b>Margin:</b> legacy fixed-price contracts signed in the inflation era have produced overruns (FQ1'26 GM fell to 5.6% on $20m of overruns on two intl projects).</p>
+        <p><b>Execution:</b> Arizona staffing shortages pushed ~$300m of revenue from FY25 into FY26; Q2 shipping/customs issues deferred another $80m.</p>
+        <div class="callout bull" style="margin-top:6px"><b>Bull:</b> $5.6bn covers 100% of the FY26 guide midpoint (Susquehanna) — visibility is real and improving.</div>
+        <div class="callout bear"><b>Bear:</b> data-center orders convert to <b>revenue only from end-FY27</b>, so near-term P&amp;L still rides on execution, not the exciting new demand.</div>
+      </div>
+    </div>
+  </div>
+  <p class="src"><b>Sources:</b> Goldman Sachs model; Canaccord (7 May 2026); RBC (11 May 2026); Susquehanna (7 May 2026); Roth (8 May 2026); AlphaSense Bull/Bear Debates.</p>
+</section>
+
+<!-- ===================================================== FINANCIALS -->
+<section id="financials">
+  <div class="sec-head"><span class="sec-kicker">08 · Financials</span></div>
+  <h2 class="sec-title">The P&amp;L: fast top-line, wafer-thin bottom-line</h2>
+  <p class="sec-sub">Revenue has scaled ~5.5× since 2020 with, as UBS bluntly notes, "no improvement in profitability." Gross margin only cracked positive in FY23 and sits at ~13%; adjusted EBITDA margin has never sustainably exceeded low-single-digits. The whole equity debate is whether operating leverage ever actually arrives. All series below are the <b>Goldman Sachs</b> base case unless noted.</p>
+
+  <div class="grid g2">
+    <div class="card">
+      <h3>Revenue — the growth is real</h3>
+      <div class="ch-sub">$m, fiscal year (Sep). FY25 dipped 16% on delivery delays; GS models a re-acceleration to ~$6.0bn by FY30E.</div>
+      <div class="chart-box" style="height:270px"><canvas data-chart="revChart"></canvas></div>
+      <p class="src"><b>Source:</b> GS model (FY22A–FY30E). Actuals solid, estimates hatched.</p>
+    </div>
+    <div class="card">
+      <h3>Margins — the problem, in one chart</h3>
+      <div class="ch-sub">Gross margin stuck ~11–13%; adjusted EBITDA margin crawls from ~1% toward ~5% by FY30E. This is why bears call it an EPC business.</div>
+      <div class="chart-box" style="height:270px"><canvas data-chart="marginChart"></canvas></div>
+      <p class="src"><b>Source:</b> GS model. FY26 adj-EBITDA guide $40–60m (~1.5% margin).</p>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <h3>Adjusted EBITDA — the slow climb</h3>
+      <div class="ch-sub">$m. Positive since FY24 but tiny relative to revenue; FY26 guide midpoint $50m.</div>
+      <div class="chart-box" style="height:250px"><canvas data-chart="ebitdaChart"></canvas></div>
+      <p class="src"><b>Source:</b> GS model; FY26 guidance 8-K.</p>
+    </div>
+    <div class="card">
+      <h3>Free cash flow — the seasonality &amp; the bear's chart</h3>
+      <div class="ch-sub">$m. GS sees FCF inflecting positive in FY27; UBS models FCF <b>negative every year through FY30E</b>. Note the deep 1H burn each year.</div>
+      <div class="chart-box" style="height:250px"><canvas data-chart="fcfChart"></canvas></div>
+      <p class="src"><b>Source:</b> GS model (base) vs UBS model (bear), 7 Jul 2026.</p>
+    </div>
+  </div>
+
+  <div class="grid g-3-2" style="margin-top:16px">
+    <div class="card">
+      <h3>Forecast dispersion — how wide the debate is</h3>
+      <div class="ch-sub">FY28E revenue &amp; adj. EBITDA across three banks. MS is far more bullish on out-year volume than GS or UBS — a big reason targets span $9–$28.</div>
+      <div class="chart-box" style="height:260px"><canvas data-chart="dispersion"></canvas></div>
+      <p class="src"><b>Source:</b> GS (5/29), MS (7/9), UBS (7/7) models. FY28E revenue: GS $4.44bn · UBS $4.62bn · MS $6.03bn.</p>
+    </div>
+    <div class="card pad-lg">
+      <div class="card-t">Balance sheet, liquidity &amp; capital structure</div>
+      <div class="prose" style="font-size:13.5px">
+        <p><b>Cash:</b> $387m + $26m restricted = <b>$413m</b> total (Mar-26), down from $715m (Sep-25) as inventory pre-buys funded the H2 shipment surge. <b>Total liquidity ~$900m</b> incl. ~$516m of facilities.</p>
+        <p><b>Debt:</b> $400m <b>2030 convertible</b> notes (2.8% effective rate); capped calls (strike $21.35 / cap $28.74) limit dilution. $500m revolver (matures Nov-27); Amendment No.4 relaxed covenants into 2027.</p>
+        <p><b>Net cash</b> ~$315m (FY25) — but UBS models this eroding to a <b>net-debt</b> position by FY28E as burn continues.</p>
+        <p><b>Capex:</b> ~$20–25m recurring, plus ~$100m in FY26 to build out US domestic manufacturing. <b>Dilution:</b> share count ~184m rising toward ~208m by FY31E (SBC + converts).</p>
+        <div class="callout amber"><b>Watch:</b> a faster FY27 could require a capital raise (Needham); Jefferies thinks H2'26 cash collection de-risks that.</div>
+      </div>
+    </div>
+  </div>
+  <p class="src"><b>Sources:</b> Q2 FY26 10-Q; FY25 10-K; 8-K/A (6 Apr 2026, Amendment No.4); GS/MS/UBS models; Company Primer.</p>
+</section>
+<!-- ===================================================== DRIVERS -->
+<section id="drivers">
+  <div class="sec-head"><span class="sec-kicker">09 · Revenue &amp; cost drivers</span></div>
+  <h2 class="sec-title">What actually moves the P&amp;L — decomposed</h2>
+  <p class="sec-sub">Fluence's revenue reduces to a simple, verifiable identity: <b>Products revenue ≈ MWh delivered × ASP ($/kWh)</b> (it ties out to the dollar in the GS model). Volume is exploding while price deflates — the classic "scissors." On costs, battery cells dominate COGS, which is exactly why the asset-light model caps margins.</p>
+
+  <div class="card pad-lg" style="margin-bottom:16px">
+    <div class="card-t">The scissors — volume up ~6×, ASP down ~26% (indexed, FY22 = 100)</div>
+    <div class="ch-sub">Deliveries rocket while per-kWh price falls with global cell deflation. Revenue still grows strongly because volume dwarfs price erosion — but it also means <b>margin can't come from price</b>.</div>
+    <div class="chart-box" style="height:300px"><canvas data-chart="scissors"></canvas></div>
+    <p class="src"><b>Source:</b> GS model Segments &amp; Drivers sheet (ES Products delivered MWh and ASP $/kWh, FY22A–FY30E).</p>
+  </div>
+
+  <div class="grid g3">
+    <div class="card">
+      <h3>Volume delivered (MWh/yr)</h3>
+      <div class="ch-sub">The real growth engine.</div>
+      <div class="chart-box" style="height:210px"><canvas data-chart="mwhChart"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Products ASP ($/kWh)</h3>
+      <div class="ch-sub">Structural deflation to a ~$230 floor.</div>
+      <div class="chart-box" style="height:210px"><canvas data-chart="aspChart"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Cumulative installed base (GWh)</h3>
+      <div class="ch-sub">Feeds the services/software annuity.</div>
+      <div class="chart-box" style="height:210px"><canvas data-chart="baseChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid g-2-3" style="margin-top:16px">
+    <div class="card pad-lg">
+      <div class="card-t">The cost stack — where every dollar of revenue goes</div>
+      <div class="prose" style="font-size:13.5px">
+        <p><b>Battery cells (the big one):</b> bought from third parties — Chinese LFP cells FOB ~$50–65/kWh. This single line is why Fluence sits ~25% above Tesla and can't capture cell manufacturing margin.</p>
+        <p><b>PCS + balance-of-system + EPC labor:</b> inverters, enclosures, transformers, install — EPC labor alone adds ~$50–100/kWh. Long-lead high-voltage gear (breakers, transformers) can delay commissioning.</p>
+        <p><b>Opex:</b> R&amp;D (Smartstack, Fluence OS/IQ software) + SG&amp;A. <b>Capex:</b> only ~$20–25m recurring (asset-light) + ~$100m in FY26 for US manufacturing.</p>
+        <p><b>Dilution / SBC:</b> diluted shares drift from ~184m toward ~208m by FY31E.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h3>The IRA 45X kicker — and the asymmetry bears flag</h3>
+      <div class="chart-box" style="height:170px"><canvas data-chart="iraChart"></canvas></div>
+      <div class="callout bear" style="margin-top:10px"><b>UBS's structural point:</b> the cell 45X credit is ~$35/kWh and a <b>vertically-integrated</b> maker captures ~$45/kWh of total 45X — Fluence, buying cells, pockets only the ~$10/kWh assembly slice, a permanent cost-edge it can't match.</div>
+      <p class="src"><b>Source:</b> GS model (IRA credit $ to FLNC); UBS (7 Jul 2026).</p>
+    </div>
+  </div>
+  <p class="src"><b>Sources:</b> GS Segments &amp; Drivers sheet; Mizuho pricing stack; UBS 45X analysis; Company Primer (capex/SBC).</p>
+</section>
+
+<!-- ===================================================== VALUATION -->
+<section id="valuation">
+  <div class="sec-head"><span class="sec-kicker">10 · Valuation &amp; what's priced in</span></div>
+  <h2 class="sec-title">Re-rate or de-rate? The peer group <em>is</em> the argument</h2>
+  <p class="sec-sub">At ~$15, FLNC trades at <b>~0.6× NTM EV/Sales</b>; P/E (~350×) and EV/EBITDA (negative LTM) are meaningless on today's thin profit. So the fight is about <b>which multiple, on which year</b>. Bulls value it as a growth clean-tech/software-attached compounder (re-rate); bears value it as a low-margin EPC contractor (de-rate). Same company, ~3× different answer.</p>
+
+  <div class="grid g2">
+    <div class="card">
+      <h3>Scenario ladder — the whole range on one screen</h3>
+      <div class="ch-sub">Morgan Stanley bull/base/bear vs the $15.16 spot, with 12-month option-implied probabilities. The market prices a fat left tail.</div>
+      <div class="chart-box" style="height:260px"><canvas data-chart="scenarioLadder"></canvas></div>
+      <p class="src"><b>Source:</b> MS risk-reward (9 Jul 2026): Bull $35 / Base $16 / Bear $5; option-implied P(&gt;$16)≈16%, P(&lt;$5)≈34%. GS scenario DCF: Bull $85 / Base $27.5 / Bear $14.</p>
+    </div>
+    <div class="card">
+      <h3>The de-rate case: EPC-peer EV/Sales</h3>
+      <div class="ch-sub">HSBC re-benchmarked FLNC to low-margin EPC contractors (FY28e EV/Sales). Apply the 0.73× peer average to FY28e sales → ~$19. This is the bear's valuation anchor.</div>
+      <div class="chart-box" style="height:260px"><canvas data-chart="peerVal"></canvas></div>
+      <p class="src"><b>Source:</b> HSBC (8 May 2026). FLNC bar = target multiple applied. Clean-tech framing (Jefferies): FY28 EV/EBITDA 16.3× vs 12.8× peer median.</p>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card pad-lg">
+      <div class="card-t" style="color:var(--bull-ink)">The re-rate (bull) case</div>
+      <div class="prose" style="font-size:13.3px">
+        <p><b>"The sum is greater."</b> Value the parts: MS's SOTP puts <b>Services &amp; Software at 3.9× EV/Sales</b> (software multiple) and Hardware at 1.0× → ~$15+ today, before growth. Grow software/services mix and the blended multiple expands.</p>
+        <p>On growth multiples: Roth 35× FY27 EBITDA → $26; Canaccord 20× F2028 EPS $1.40 → $28; Jefferies clean-tech 16.3× FY28 EBITDA. <b>Plus</b> ~$2/share of data-center optionality not yet in numbers (Mizuho).</p>
+      </div>
+    </div>
+    <div class="card pad-lg">
+      <div class="card-t" style="color:var(--bear-ink)">The de-rate (bear) case</div>
+      <div class="prose" style="font-size:13.3px">
+        <p><b>"Growth-contaminated EPC."</b> It's a 10–15% gross-margin integrator — value it like Fluor/Skanska on <b>~0.7× EV/Sales</b> → ~$9–19. UBS goes further: 18× a normalized EBITDA that stays tiny → <b>$9</b>, with FCF negative every year.</p>
+        <p>Software is &lt;1% of revenue, so paying a software multiple on the whole is unjustified; data-center is a channel, not TAM; and the parent overhang caps any re-rate.</p>
+      </div>
+    </div>
+    <div class="card pad-lg">
+      <div class="card-t">What's actually priced in</div>
+      <div class="prose" style="font-size:13.3px">
+        <p>At 0.6× forward sales, the market is <b>closer to the bear/EPC frame than the bull</b>. MS's DCF-implied EV/Rev falls 0.84×→0.63×→0.47× (FY26→28) — i.e. the tape assumes growth <em>decelerates and margins stay thin</em>.</p>
+        <p>Upside therefore hinges on two proofs: (1) sustained margin expansion (software/services mix + domestic content), and (2) data-center orders converting to profitable backlog. Miss either and EPC multiples win.</p>
+      </div>
+    </div>
+  </div>
+  <p class="src"><b>Sources:</b> GS, MS, UBS, HSBC, Jefferies, Canaccord, Roth, Mizuho models/notes; AlphaSense Company Primer (consensus, peer sets).</p>
+</section>
+<!-- ===================================================== BULL / BEAR -->
+<section id="bullbear">
+  <div class="sec-head"><span class="sec-kicker">11 · The debate</span></div>
+  <h2 class="sec-title">Bull vs Bear — the same facts, two conclusions</h2>
+  <p class="sec-sub">Every debate below is real and current in the sell-side notes. Bulls (Canaccord $28, Roth $26, Jefferies $23) see a re-rating pure-play with a data-center kicker; bears (UBS ~$9, Mizuho $15, RBC $16) see a thin-margin EPC shop with a founder overhang. Both are looking at the same $5.6bn backlog.</p>
+
+  <div class="debate">
+    <div class="dt"><span class="ic">💰</span> Gross margins: software rescue vs structural cap</div>
+    <div class="db"><div class="bl"><span class="tag2">Bull</span>Hardware margins are capped, but Services (~20%+) and Digital (70–80%) drive a ~35% blended uplift as mix shifts. Software flywheel + 83% attach = operating-leverage "escape velocity." <span class="cite">Jefferies, Canaccord, Roth</span></div><div class="br"><span class="tag2">Bear</span>As an asset-light integrator sourcing cells externally, gross margin is structurally anchored at <b>10–15%</b> — an EPC business. Software is still &lt;1% of revenue; utilities may treat it as optional. <span class="cite">HSBC, Mizuho</span></div></div>
+  </div>
+
+  <div class="debate">
+    <div class="dt"><span class="ic">🖥️</span> Data center: new demand vector vs sales channel</div>
+    <div class="db"><div class="bl"><span class="tag2">Bull</span>Sole storage provider in the NVIDIA/Siemens 136 MW design; 2 hyperscaler MSAs; 12 GWh DC pipeline (+30% q/q). A ~3-year demand runway bypassing utility red tape. <span class="cite">Canaccord, Jefferies, RBC</span></div><div class="br"><span class="tag2">Bear</span>It's a <b>channel, not new TAM</b> — no binding backlog attached; must still bid site-by-site. Realistic capture ~15% share ⇒ only ~<b>+$2/share</b> NPV. <span class="cite">Needham, Mizuho</span></div></div>
+  </div>
+
+  <div class="debate">
+    <div class="dt"><span class="ic">📜</span> Domestic content: durable moat vs transitory head-start</div>
+    <div class="db"><div class="bl"><span class="tag2">Bull</span>FEOC/OBBBA strips Chinese kit of credits; §48E +10% domestic bonus lifts developer ITC to ~40%. Smyrna→Fixx sale + 2nd domestic cell source de-risk supply. <span class="cite">Jefferies, Canaccord, Wolfe</span></div><div class="br"><span class="tag2">Bear</span>The domestic edge is <b>transitory</b>: EV-to-BESS conversions bring ~100 GWh US LFP capacity online by 2028, eroding scarcity premium and ASPs. <span class="cite">Needham, Jefferies</span></div></div>
+  </div>
+
+  <div class="debate">
+    <div class="dt"><span class="ic">📦</span> The backlog: revenue certainty vs conversion risk</div>
+    <div class="db"><div class="bl"><span class="tag2">Bull</span>Record <b>$5.6bn</b> backlog covers 100% of FY26 guide; order intake doubled to ~$2bn YTD, ~50% first-time customers. Demand is not the question. <span class="cite">Canaccord, Roth, Susquehanna</span></div><div class="br"><span class="tag2">Bear</span>Hitting targets needs ~$2.5bn recognized in H2 on time; legacy fixed-price deals &amp; execution slips (Arizona staffing deferred ~$300m FY25→26) have burned margins before. <span class="cite">Guggenheim, Wolfe, Seaport</span></div></div>
+  </div>
+
+  <div class="debate">
+    <div class="dt"><span class="ic">💵</span> Cash &amp; funding: self-funding vs raise risk</div>
+    <div class="db"><div class="bl"><span class="tag2">Bull</span>~$900m liquidity is enough to execute FY26; FCF burn smooths in H2 and inflects to sustainable positive FCF in FY27 as working capital normalizes. <span class="cite">Jefferies</span></div><div class="br"><span class="tag2">Bear</span>1H26 operating cash outflow was <b>-$348m</b>; if FY27 growth accelerates, a capital raise (dilution) is plausible. New debt is expensive. <span class="cite">Needham, HSBC</span></div></div>
+  </div>
+
+  <div class="debate">
+    <div class="dt"><span class="ic">🏢</span> The founders: strategic backing vs exit overhang</div>
+    <div class="db"><div class="bl"><span class="tag2">Bull</span>Siemens' industrial/power-electronics DNA + AES's deployment pedigree; AES exclusive-purchase agreement funnels pipeline while it holds &gt;20% voting power. <span class="cite">Needham, HSBC</span></div><div class="br"><span class="tag2">Bear</span>AES (being taken private) &amp; Siemens are oversized sellers; if AES &lt;20% voting, exclusivity lapses. Experts call the JV "transactional" — parents ready to exit. <span class="cite">Seaport, Jefferies, Expert Calls</span></div></div>
+  </div>
+</section>
+
+<!-- ===================================================== RISKS -->
+<section id="risks">
+  <div class="sec-head"><span class="sec-kicker">12 · Key risks</span></div>
+  <h2 class="sec-title">What can go wrong — ranked</h2>
+  <p class="sec-sub">The risks that actually move the equity, with a rough severity read based on how central each is to the current price and how hard it is to mitigate.</p>
+  <div class="risk">
+    <div class="r" style="border-left-color:var(--crit)"><div class="rh">Structural margin compression <span class="sev sev-hi">High</span></div><p>Asset-light model caps gross margin at 10–15% while Chinese OEMs sell integrated systems ~$80/kWh and Tesla discounts up to 20%. A few points of margin can be erased by one project overrun.</p></div>
+    <div class="r" style="border-left-color:var(--crit)"><div class="rh">Backlog conversion / execution <span class="sev sev-hi">High</span></div><p>~$2.5bn must be recognized in H2 FY26 on schedule. History of slips (Arizona; Q2 shipping/customs delays deferred $80m). Legacy fixed-price contracts amplify cost-overrun risk.</p></div>
+    <div class="r" style="border-left-color:var(--crit)"><div class="rh">Parent divestment &amp; AES exclusivity <span class="sev sev-hi">High</span></div><p>AES being taken private (GIP/EQT); both founders pressured to sell oversized stakes (May-26 secondary at $21). If AES voting power &lt;20%, exclusive-purchase agreement lapses — a direct pipeline hit.</p></div>
+    <div class="r" style="border-left-color:var(--serious)"><div class="rh">Cash burn &amp; dilution <span class="sev sev-md">Med-High</span></div><p>Severe seasonal burn (1H26 op cash -$348m). Liquidity ~$900m is adequate for FY26 but an accelerated FY27 could force an equity raise. Convert (2030) + capped calls already in place.</p></div>
+    <div class="r" style="border-left-color:var(--serious)"><div class="rh">Domestic oversupply post-2028 <span class="sev sev-md">Medium</span></div><p>EV-to-BESS conversions (Ford/CATL ~20 GWh; ~100 GWh US LFP by 2028) erode the domestic-content scarcity premium that underpins Fluence's ASPs.</p></div>
+    <div class="r" style="border-left-color:var(--serious)"><div class="rh">Data-center non-conversion <span class="sev sev-md">Medium</span></div><p>MSAs are non-exclusive and early. If site-by-site bidding disappoints, a big chunk of the re-rating optionality unwinds (stock rose ~40% on the reference design).</p></div>
+    <div class="r" style="border-left-color:var(--warn)"><div class="rh">Customer concentration <span class="sev sev-md">Medium</span></div><p>Heavy reliance on large utilities/IPPs and historically AES; declines projects &lt;100 MWh, so revenue is chunky and a few deals swing quarters.</p></div>
+    <div class="r" style="border-left-color:var(--warn)"><div class="rh">Policy &amp; tariff volatility <span class="sev sev-md">Medium</span></div><p>Shifting tariffs (10% blanket vs feared 48.4%), FEOC rule changes and ITC/45X politics can pause purchasing and swing input costs quarter-to-quarter.</p></div>
+    <div class="r" style="border-left-color:var(--good)"><div class="rh">Chemistry disruption <span class="sev sev-lo">Low-Med</span></div><p>Sodium-ion / zinc-bromide flow could eventually undercut LFP on cost/safety/duration — a multi-year, not imminent, threat given scale bottlenecks.</p></div>
+  </div>
+</section>
+<!-- ===================================================== FOOTPRINT -->
+<section id="footprint">
+  <div class="sec-head"><span class="sec-kicker">13 · Where it builds &amp; operates</span></div>
+  <h2 class="sec-title">Physical footprint — a regionalized, US-domestic supply chain</h2>
+  <p class="sec-sub">Fluence is asset-light: it doesn't own giant cell gigafactories. Instead it runs a <b>regionalized contract-manufacturing network</b> — deliberately US-heavy to qualify projects for domestic-content tax credits and cut logistics/working-capital. It operates in ~<b>48 markets</b> worldwide with GWs deployed or contracted.</p>
+
+  <div class="card pad-lg">
+    <div class="card-t">US manufacturing &amp; operations network <span style="color:var(--faint);font-weight:400;text-transform:none;letter-spacing:0">(schematic — hover the pins)</span></div>
+    <div class="map-wrap" id="usmap">
+      <svg class="map-svg" viewBox="0 0 800 460" role="img" aria-label="US operations map" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <linearGradient id="land" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1c2739"/><stop offset="100%" stop-color="#141b28"/>
+          </linearGradient>
+          <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <!-- accurate continental-US outline (equirectangular projection of real coordinates) -->
+        <path d="M 4,27.2 L 12.1,62.9 L 13.5,107.1 L 8.1,163.2 L 35.1,207.4 L 59.3,263.5 L 103.8,297.5 L 138.9,294.1 L 187.5,317.9 L 226.6,317.9 L 249.5,309.4 L 276.5,348.5 L 306.2,341.7 L 316.9,343.4 L 343.9,382.5 L 372.2,409.7 L 384.4,367.2 L 408.7,351.9 L 431.6,341.7 L 458.6,353.6 L 482.8,357 L 499,333.2 L 532.7,341.7 L 553,338.3 L 569.2,358.7 L 570.5,379.1 L 582.6,408 L 594.8,421.6 L 605.6,394.4 L 598.8,365.5 L 589.4,328.1 L 594.8,306 L 617.7,282.2 L 633.9,272 L 662.2,222.7 L 673,195.5 L 685.1,170 L 690.5,159.8 L 716.2,147.9 L 732.3,141.1 L 739.1,108.8 L 780.9,88.4 L 752.6,44.2 L 721.6,85 L 674.4,88.4 L 648.7,113.9 L 620.4,120.7 L 573.2,141.1 L 573.2,108.8 L 546.2,71.4 L 542.2,52.7 L 493.6,34 L 461.3,45.9 L 404.6,17 L 283.2,17 L 121.4,17 L 27,17 Z"
+              fill="url(#land)" stroke="#42557a" stroke-width="1.3" stroke-linejoin="round"/>
+        <!-- connector spine (west to east) -->
+        <path d="M 176.7,163.2 L 175.3,278.8 L 370.9,307.7 L 520.6,239.7 L 593.4,272 L 644.7,190.4" fill="none" stroke="#2f3d57" stroke-width="1" stroke-dasharray="3 4" opacity=".8"/>
+        <g id="pins" font-family="var(--sans)">
+          <g class="pin" data-n="Utah" data-d="Regionalized enclosure &amp; module manufacturing hub (Mountain West). Anchors domestic-content compliance for western projects (e.g. Avantus Rexford 2).">
+            <circle class="hit" cx="176.7" cy="163.2" r="8" fill="var(--c-aqua)" filter="url(#glow)"/><circle cx="176.7" cy="163.2" r="3.2" fill="#fff"/>
+            <text x="176.7" y="149" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700" style="paint-order:stroke;stroke:#10151f;stroke-width:3px;stroke-linejoin:round">Utah</text>
+          </g>
+          <g class="pin" data-n="Arizona" data-d="Enclosure manufacturing facility. Prior staffing shortages here deferred ~$300m of revenue from FY25 into FY26 — a real execution data-point.">
+            <circle class="hit" cx="175.3" cy="278.8" r="8" fill="var(--c-orange)" filter="url(#glow)"/><circle cx="175.3" cy="278.8" r="3.2" fill="#fff"/>
+            <text x="175.3" y="300" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700" style="paint-order:stroke;stroke:#10151f;stroke-width:3px;stroke-linejoin:round">Arizona</text>
+          </g>
+          <g class="pin" data-n="Texas" data-d="Manufacturing &amp; components node in the regionalized US network; contributes domestic content for projects like Rexford 2.">
+            <circle class="hit" cx="370.9" cy="307.7" r="8" fill="var(--c-blue)" filter="url(#glow)"/><circle cx="370.9" cy="307.7" r="3.2" fill="#fff"/>
+            <text x="370.9" y="329" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700" style="paint-order:stroke;stroke:#10151f;stroke-width:3px;stroke-linejoin:round">Texas</text>
+          </g>
+          <g class="pin" data-n="Smyrna, Tennessee" data-d="Domestic LFP cell-assembly plant. Sold by AESC (China-linked Envision) to Fixx Energy before the Apr-2026 FEOC deadline — clearing the domestic-content / tax-credit overhang. Fluence buys cells from the new owner.">
+            <circle class="hit" cx="520.6" cy="239.7" r="8" fill="var(--c-yellow)" filter="url(#glow)"/><circle cx="520.6" cy="239.7" r="3.2" fill="#fff"/>
+            <text x="520.6" y="225" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700" style="paint-order:stroke;stroke:#10151f;stroke-width:3px;stroke-linejoin:round">Tennessee</text>
+          </g>
+          <g class="pin" data-n="South Carolina" data-d="Manufacturing node added to the regionalized network; part of the domestic-content mix for US projects.">
+            <circle class="hit" cx="593.4" cy="272" r="8" fill="var(--c-violet)" filter="url(#glow)"/><circle cx="593.4" cy="272" r="3.2" fill="#fff"/>
+            <text x="606" y="286" text-anchor="start" fill="var(--ink)" font-size="13" font-weight="700" style="paint-order:stroke;stroke:#10151f;stroke-width:3px;stroke-linejoin:round">S. Carolina</text>
+          </g>
+          <g class="pin" data-n="Arlington, Virginia — HQ" data-d="Corporate headquarters (Mid-Atlantic). Fluence Energy, Inc. is the managing member of Fluence Energy, LLC.">
+            <circle class="hit" cx="644.7" cy="190.4" r="8" fill="var(--c-magenta)" filter="url(#glow)"/><circle cx="644.7" cy="190.4" r="3.2" fill="#fff"/>
+            <text x="657" y="184" text-anchor="start" fill="var(--ink)" font-size="13" font-weight="700" style="paint-order:stroke;stroke:#10151f;stroke-width:3px;stroke-linejoin:round">HQ · Virginia</text>
+          </g>
+        </g>
+      </svg>
+      <div class="map-tip" id="mapTip"></div>
+    </div>
+    <p class="src"><b>Sources:</b> 2025 Annual Report &amp; FY25 10-K (manufacturing in Utah, Tennessee, Texas, Arizona); Avantus Rexford 2 press release (Utah, S. Carolina, Texas); Wolfe/Canaccord (Smyrna→Fixx). Positions are schematic, not to scale.</p>
+  </div>
+
+  <div class="grid g-3-2" style="margin-top:16px">
+    <div class="card">
+      <h3>Global markets — pipeline by geography</h3>
+      <div class="ch-sub">$31.5bn contracted pipeline. US-dominated, with Australia the clear #2 (a mature storage market where Mosaic bids into the NEM).</div>
+      <div class="chart-box" style="height:230px"><canvas data-chart="geoPipe"></canvas></div>
+      <p class="src"><b>Source:</b> Roth Capital (pipeline geography, May 2026).</p>
+    </div>
+    <div class="card">
+      <h3><span class="ic">🌏</span> Beyond the US</h3>
+      <div class="prose" style="font-size:13.5px">
+        <p><b>India</b> — Global Innovation Center &amp; Digital Service Center in <b>Bangalore</b>; JV with <b>ReNew Power</b> for the Indian storage market.</p>
+        <p><b>Europe (EMEA)</b> — growth in Germany &amp; UK (e.g. Varco "Sizing John" 142.5 MW project); Ultrastack commands premium SATA pricing.</p>
+        <p><b>APAC</b> — Australia (NEM), Japan; Mosaic bids in CAISO, ERCOT, NEM &amp; Japan.</p>
+        <div class="callout"><b>Mix caveat (Mizuho):</b> international revenue grows but at <b>lower margins</b> than the heavily-incentivized US utility market — a mix headwind as APAC/EMEA scale.</div>
+      </div>
+    </div>
+  </div>
+  <p class="src"><b>Sources:</b> Company Primer (geographic footprint, India JV); press releases (Varco Sizing John, 8 Dec 2025); Mizuho.</p>
+</section>
+<!-- ===================================================== RATINGS -->
+<section id="ratings">
+  <div class="sec-head"><span class="sec-kicker">14 · Street view</span></div>
+  <h2 class="sec-title">Analyst ratings &amp; price targets — a genuinely split book</h2>
+  <p class="sec-sub">The dispersion here is the story: targets run from <b>$9 (UBS, Sell)</b> to <b>$28 (Canaccord, Buy)</b> — a ~3× spread — because analysts disagree on which peer group applies (clean-tech growth vs low-margin EPC) and how much data-center optionality to capitalize.</p>
+
+  <div class="grid g-2-3">
+    <div class="card">
+      <h3>Price targets vs $15.16 spot</h3>
+      <div class="ch-sub">Bar = target; the dashed line is the 14-Jul-26 price. Green Buy · amber Hold/Neutral · red Sell/Underperform.</div>
+      <div class="chart-box" style="height:330px"><canvas data-chart="ptChart"></canvas></div>
+      <p class="src"><b>Source:</b> broker notes (Feb–Jul 2026) as cited below.</p>
+    </div>
+    <div class="card">
+      <h3>The book, and how each gets there</h3>
+      <div class="tbl-scroll">
+      <table class="tbl">
+        <thead><tr><th>Broker</th><th>Rating</th><th class="mono">PT</th><th>Method / basis</th></tr></thead>
+        <tbody>
+          <tr><td>Canaccord</td><td><span class="rating-pill r-buy">Buy</span></td><td class="mono">$28</td><td style="text-align:left">20× F2028 EPS $1.40</td></tr>
+          <tr><td>Roth Capital</td><td><span class="rating-pill r-buy">Buy</span></td><td class="mono">$26</td><td style="text-align:left">35× FY27 adj EBITDA</td></tr>
+          <tr><td>Jefferies</td><td><span class="rating-pill r-buy">Buy</span></td><td class="mono">$23</td><td style="text-align:left">⅓ DCF / ⅓ 16.3× '28 EV/EBITDA / ⅓ FCF yield</td></tr>
+          <tr><td>Wolfe</td><td><span class="rating-pill r-hold">≈FV</span></td><td class="mono">$22–23</td><td style="text-align:left">DCF (12% WACC) + 14× FY28 EBITDA ($166m)</td></tr>
+          <tr><td>Goldman Sachs</td><td><span class="rating-pill r-buy">Buy</span></td><td class="mono">$22</td><td style="text-align:left">50% DCF + 50% EV/Sales (1.0–1.1× FY27E rev); model DCF ≈ $27.5</td></tr>
+          <tr><td>HSBC</td><td><span class="rating-pill r-hold">Hold</span></td><td class="mono">$19</td><td style="text-align:left">0.73× 2028 EV/Sales (EPC peers) on $4.86bn</td></tr>
+          <tr><td>Guggenheim</td><td><span class="rating-pill r-hold">Neutral</span></td><td class="mono">~$18</td><td style="text-align:left">Model-implied</td></tr>
+          <tr><td>Morgan Stanley</td><td><span class="rating-pill r-hold">Equal-wt</span></td><td class="mono">$16</td><td style="text-align:left">DCF to 2035 (13.4% WACC); base 0.6× 2027 EV/Sales</td></tr>
+          <tr><td>RBC</td><td><span class="rating-pill r-hold">Sector Perf.</span></td><td class="mono">$16</td><td style="text-align:left">13.5× 2028 EBITDA (speculative-risk)</td></tr>
+          <tr><td>Mizuho</td><td><span class="rating-pill r-sell">Underperf.</span></td><td class="mono">$15</td><td style="text-align:left">DCF: 19% rev CAGR, 6% '30 EBITDA margin, 15% WACC, 15× TV</td></tr>
+          <tr><td>UBS</td><td><span class="rating-pill r-sell">Sell</span></td><td class="mono">~$9</td><td style="text-align:left" id="ubs-method">Sell thesis — see Valuation</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="callout" style="margin-top:12px"><b>Screener consensus:</b> mean rating ~4.3/5, median target <b>$26</b>, high $28, low $16 — note the screener set excludes UBS's ~$9. Peer-group choice is the entire disagreement. <span style="color:var(--faint)">(Company Primer)</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="disc">
+    <b style="color:var(--ink)">Methodology &amp; scope.</b> This dashboard was built exclusively from the research documents in the working folder — 12 sell-side/AlphaSense PDFs (Goldman Sachs, Morgan Stanley, UBS, HSBC, Jefferies + AlphaSense Company Primer and Bull/Bear Debates) and 3 bank financial models (Goldman Sachs, UBS, Morgan Stanley Excel) — all dated Feb–Jul 2026. Figures are an <b>as-of 14 July 2026</b> snapshot; the price chart alone is live via TradingView. Where documents disagreed, ranges are shown. Fiscal year ends 30 September. Numbers in $ unless noted; segment splits from the Q2 FY26 10-Q disaggregation.
+  </div>
+  <div class="disc" style="border-color:rgba(250,178,25,.3)">
+    <b style="color:var(--warn)">Not investment advice.</b> This is an educational research aggregation for a single named user, synthesizing third-party analyst material that is itself opinion and may be inaccurate or out of date. It is not a recommendation to buy, sell or hold any security, and no one here is a licensed investment adviser. Several source documents are AI-generated (AlphaSense) and explicitly flag potential inaccuracies. Verify every figure against primary filings (SEC EDGAR: Fluence 10-K/10-Q/8-K) before relying on it. Analyst price targets and ratings belong to their respective firms.
+  </div>
+  <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px">
+    <span>Fluence Energy (NASDAQ: FLNC) · First-Principles Research Dashboard · built 14 Jul 2026</span>
+    <span class="mono">Sources: GS · MS · UBS · HSBC · Jefferies · AlphaSense · Canaccord · Roth · RBC · Mizuho · Guggenheim · Needham · Wolfe · Seaport</span>
+  </div>
+</footer>
+</main>
+
+<div id="js-tt"></div>
+<div class="anchor-top" id="toTop">↑</div>
+
+<script>
+/* ============================================================ DATA (populated in build) */
+window.FLNC = {};
+</script>
+<script>
+/* ============================================================ CORE INFRA */
+const CSS = getComputedStyle(document.documentElement);
+const col = n => CSS.getPropertyValue(n).trim();
+const PAL = {
+  blue:col('--c-blue'), aqua:col('--c-aqua'), yellow:col('--c-yellow'), green:col('--c-green'),
+  violet:col('--c-violet'), red:col('--c-red'), magenta:col('--c-magenta'), orange:col('--c-orange'),
+  bull:col('--bull'), bear:col('--bear'), ink:col('--ink'), ink2:col('--ink2'),
+  muted:col('--muted'), grid:col('--grid'), axis:col('--axis'), surface:col('--surface')
+};
+const fmtUSD = (v,d=0)=> (v<0?'-':'')+'$'+Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const fmtM = (v,d=0)=> (v<0?'-$':'$')+Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:d})+'m';
+const fmtB = (v,d=1)=> (v<0?'-$':'$')+Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d})+'bn';
+const fmtPct = (v,d=1)=> (v>0?'':'')+v.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d})+'%';
+const hexA = (h,a)=>{h=h.replace('#','');const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return `rgba(${r},${g},${b},${a})`;};
+
+/* ---- Chart.js global dark theme ---- */
+if(window.Chart){
+  Chart.defaults.color = PAL.ink2;
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+  Chart.defaults.font.size = 12;
+  Chart.defaults.borderColor = PAL.grid;
+  Chart.defaults.plugins.legend.display = false;
+  Chart.defaults.plugins.tooltip.enabled = false; // we use external HTML tooltip
+  Chart.defaults.animation.duration = 850;
+  Chart.defaults.maintainAspectRatio = false;
+}
+
+/* ---- External HTML tooltip (shared) ---- */
+const TT = document.getElementById('js-tt');
+function externalTooltip(fmt){
+  return (ctx)=>{
+    const t = ctx.tooltip;
+    if(!t || t.opacity===0){TT.style.opacity=0;return;}
+    const title = t.title && t.title[0] || '';
+    let rows = t.dataPoints.map(dp=>{
+      const c = dp.dataset.__ttColor || dp.dataset.borderColor || dp.dataset.backgroundColor || PAL.blue;
+      const val = fmt ? fmt(dp.raw, dp.dataset) : dp.formattedValue;
+      return `<div class="tt-r"><span class="k"><span class="sw" style="background:${c}"></span>${dp.dataset.label||''}</span><span>${val}</span></div>`;
+    }).join('');
+    TT.innerHTML = `<div class="tt-t">${title}</div>${rows}`;
+    const {left,top} = ctx.chart.canvas.getBoundingClientRect();
+    TT.style.opacity=1;
+    let x = left + t.caretX + 14, y = top + t.caretY - 10;
+    if(x + TT.offsetWidth > window.innerWidth-10) x = left + t.caretX - TT.offsetWidth - 14;
+    TT.style.left = x+'px'; TT.style.top = Math.max(8,y)+'px';
+  };
+}
+const axisX = {grid:{display:false,drawBorder:false},ticks:{color:PAL.muted,font:{size:11.5}}};
+const axisY = (fmt)=>({grid:{color:PAL.grid,drawBorder:false},border:{display:false},ticks:{color:PAL.muted,font:{size:11.5},callback:fmt}});
+const baseOpts = (ttfmt, y)=>({
+  responsive:true,maintainAspectRatio:false,
+  interaction:{mode:'index',intersect:false},
+  plugins:{legend:{display:false},tooltip:{external:externalTooltip(ttfmt)}},
+  scales:{x:axisX,y:y||axisY()}
+});
+
+/* ---- animated counters ---- */
+function animateCounter(el){
+  const target = parseFloat(el.dataset.target);
+  const dec = parseInt(el.dataset.dec||'0');
+  const pre = el.dataset.pre||''; const suf = el.dataset.suf||'';
+  const finalStr = pre + target.toLocaleString('en-US',{maximumFractionDigits:dec,minimumFractionDigits:dec}) + suf;
+  const dur = 1100; const t0 = performance.now();
+  const ease = x => 1-Math.pow(1-x,3);
+  function tick(now){
+    const p = Math.min(1,(now-t0)/dur);
+    el.textContent = pre + (target*ease(p)).toLocaleString('en-US',{maximumFractionDigits:dec,minimumFractionDigits:dec}) + suf;
+    if(p<1) requestAnimationFrame(tick); else el.textContent = finalStr;
+  }
+  requestAnimationFrame(tick);
+  // Fallback: if rAF is throttled (background tab / reduced motion), guarantee the final value shows.
+  setTimeout(()=>{ el.textContent = finalStr; }, dur+500);
+}
+
+/* ---- reveal + counter + lazy-chart via IntersectionObserver ---- */
+const chartBuilders = {}; // id -> fn
+const built = {};
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting) return;
+    const el = e.target;
+    if(el.classList.contains('fade')) el.classList.add('in');
+    if(el.dataset.target!==undefined && !el.dataset.done){el.dataset.done=1;animateCounter(el);}
+    if(el.dataset.chart && !built[el.dataset.chart]){
+      built[el.dataset.chart]=1;
+      const fn = chartBuilders[el.dataset.chart];
+      if(fn) try{fn(el);}catch(err){console.error('chart',el.dataset.chart,err);}
+    }
+    io.unobserve(el);
+  });
+},{threshold:.18,rootMargin:'0px 0px -40px 0px'});
+function observeAll(){
+  document.querySelectorAll('.fade,[data-target],[data-chart]').forEach(el=>io.observe(el));
+}
+
+/* ---- scrollspy + progress + toTop ---- */
+const spy = document.getElementById('spy');
+const toTop = document.getElementById('toTop');
+const navA = [...document.querySelectorAll('.navlinks a')];
+function onScroll(){
+  const h = document.documentElement;
+  const sc = h.scrollTop, max = h.scrollHeight - h.clientHeight;
+  spy.style.width = (max>0? (sc/max*100):0)+'%';
+  toTop.classList.toggle('show', sc>560);
+  let cur='';
+  document.querySelectorAll('main section').forEach(s=>{ if(s.getBoundingClientRect().top<120) cur=s.id; });
+  navA.forEach(a=>a.classList.toggle('active', a.getAttribute('href')==='#'+cur));
+}
+document.addEventListener('scroll',onScroll,{passive:true});
+toTop.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+
+/* ---- TradingView embed ---- */
+function loadTV(){
+  const c = document.getElementById('tvchart'); if(!c) return;
+  const s = document.createElement('script');
+  s.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+  s.async=true;
+  s.innerHTML = JSON.stringify({
+    autosize:true,symbol:"NASDAQ:FLNC",interval:"D",timezone:"Etc/UTC",theme:"dark",
+    style:"3",locale:"en",hide_top_toolbar:false,hide_legend:false,allow_symbol_change:false,
+    save_image:false,backgroundColor:"rgba(20,24,31,1)",gridColor:"rgba(37,44,56,0.6)",
+    calendar:false,support_host:"https://www.tradingview.com"
+  });
+  c.appendChild(s);
+}
+
+/* boot after sections + charts are injected */
+window.addEventListener('DOMContentLoaded', ()=>{ /* build() called at end of build script */ });
+</script>
+<script>
+/* ============================================================ DATA MODEL (consolidated from GS/MS/UBS models + bank notes, as-of 14 Jul 2026) */
+const D = window.FLNC = {
+  years:['FY22A','FY23A','FY24A','FY25A','FY26E','FY27E','FY28E','FY29E','FY30E'],
+  estFrom:4,
+  spot:15.16,
+  gs:{
+    rev:[1198.6,2218.0,2698.6,2262.8,3393.7,3928.6,4440.4,5158.9,6005.6],
+    gm:[-5.2,6.36,12.64,13.07,11.13,12.25,12.38,12.51,12.73],
+    ebitda:[-184.2,-56.7,78.1,19.5,54.6,110.3,159.8,206.4,285.3],
+    ebitdaM:[-15.37,-2.55,2.9,0.86,1.61,2.81,3.6,4.0,4.75],
+    fcf:[-290.3,-114.9,71.6,-160.4,-72.9,89.5,132.3,169.8,235.1]
+  },
+  ubs:{ rev:[1198.6,2218.0,2698.6,2262.8,3283.6,4021.8,4619.9,5264.9,6000.1],
+        ebitda:[-184.2,-56.7,78.1,25.7,54.6,91.8,105.7,160.6,233.7],
+        fcf:[-290.3,-124.2,60.7,-175.3,-156.0,-87.1,-111.7,-100.8,-78.6] },
+  ms:{ rev:[1198.6,2218.0,2698.6,2262.8,3386.5,4577.6,6031.1,6944.0,8215.6],
+       ebitda:[-179.6,-67.5,78.1,19.5,55.4,132.4,292.8,null,null] },
+  drivers:{
+    asp:[310.79,378.98,353.07,293.56,246.71,242.25,237.41,230.28,230.28],
+    mwh:[3800,5800,7500,7400,13261,15658,17767,20787,23905],
+    baseGWh:[null,7.2,12.8,17.8,30.16,57.10,88.22,null,null],
+    ira:[0,0,0,0,34.9,36,36,36,36]
+  },
+  backlog:{ years:['FY22A','FY23A','FY24A','FY25A','Q2 FY26'], val:[2200,2900,4500,5300,5600], intake:[1770,3000,4300,2900,2000] },
+  seg:{ names:['Products','Services','Digital'], share:[96.0,3.7,0.3], gm:[12.5,30,70] },
+  pricing:{ labels:['Chinese FOB (in China)','Chinese DC block, delivered US','Chinese AC system','US w/ imported cells (Tesla ref.)','Fluence Smartstack (US domestic)'], val:[65,125,145,200,240] },
+  costIndex:{ labels:['Chinese LFP system','Tesla (vertically integrated)','Fluence (integrator)'], val:[50,80,100] },
+  supply:{ labels:['US BESS demand','US nameplate capacity','Available compliant supply','US LFP capacity by 2028E'], val:[65,50,20,100] },
+  dc:{ labels:['Total pipeline','Data-center pipeline','Hyperscaler-driven','Modeled capture (~15%)'], val:[147,12,9,1.8] },
+  geo:{ labels:['United States','Australia','Germany','Rest of world'], val:[61,18,5,16] },
+  pts:[{b:'Canaccord',pt:28,r:'buy'},{b:'Roth',pt:26,r:'buy'},{b:'Jefferies',pt:23,r:'buy'},{b:'Wolfe',pt:22.5,r:'hold'},{b:'Goldman Sachs',pt:22,r:'buy'},{b:'HSBC',pt:19,r:'hold'},{b:'Guggenheim',pt:18,r:'hold'},{b:'Morgan Stanley',pt:16,r:'hold'},{b:'RBC',pt:16,r:'hold'},{b:'Mizuho',pt:15,r:'sell'},{b:'UBS',pt:9,r:'sell'}],
+  scenario:{ labels:['Bull ($35)','Base ($16)','Bear ($5)'], ms:[35,16,5] },
+  peers:{ labels:['Fluor','Skanska','Saipem','ACS','FLNC (target)','Alfen'], val:[0.25,0.48,0.58,0.61,0.73,1.73] }
+};
+
+/* ---------- helpers ---------- */
+function makeHatch(color){
+  const c=document.createElement('canvas');c.width=c.height=7;const x=c.getContext('2d');
+  x.strokeStyle=color;x.lineWidth=1.6;x.globalAlpha=.5;
+  x.beginPath();x.moveTo(0,7);x.lineTo(7,0);x.moveTo(-2,2);x.lineTo(2,-2);x.moveTo(5,9);x.lineTo(9,5);x.stroke();
+  return x.createPattern(c,'repeat');
+}
+const legendBottom = {display:true,position:'bottom',labels:{color:PAL.ink2,boxWidth:11,boxHeight:11,usePointStyle:true,pointStyle:'rectRounded',padding:14,font:{size:12}}};
+function vRef(value,label,color){return {afterDatasetsDraw(chart){const s=chart.scales;const x=s.x,y=s.y;if(!x||!y)return;const px=x.getPixelForValue(value);ctx=chart.ctx;ctx.save();ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(px,y.top);ctx.lineTo(px,y.bottom);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=color;ctx.font='700 11px '+getComputedStyle(document.body).fontFamily;ctx.textAlign='center';ctx.fillText(label,px,y.top-3);ctx.restore();}};}
+const signColors = arr => arr.map(v=> v>=0? PAL.aqua : PAL.red);
+function splitFill(hex,estFrom,n){const h=makeHatch(hex);return Array.from({length:n},(_,i)=> i<estFrom? hex : h);}
+const R = (o,over)=>Object.assign({},o,over);
+
+/* ---------- builders ---------- */
+const B = chartBuilders;
+
+B.pricingStack = el => new Chart(el,{type:'bar',data:{labels:D.pricing.labels,datasets:[{label:'$/kWh delivered',data:D.pricing.val,__ttColor:PAL.blue,
+  backgroundColor:['#2b5e9e','#356fbd','#3f82d8','#5a95e0','#22c3a6'],borderRadius:5,borderSkipped:false}]},
+  options:R(baseOpts(v=>'$'+v+'/kWh'),{indexAxis:'y',scales:{x:R(axisY(v=>'$'+v),{}),y:R(axisX,{ticks:{color:PAL.ink2,font:{size:11.5}}})}})});
+
+B.segMix = el => new Chart(el,{type:'bar',data:{labels:D.seg.names,datasets:[
+  {label:'% of revenue',data:D.seg.share,backgroundColor:PAL.blue,__ttColor:PAL.blue,borderRadius:4,borderSkipped:false},
+  {label:'Gross margin %',data:D.seg.gm,backgroundColor:PAL.aqua,__ttColor:PAL.aqua,borderRadius:4,borderSkipped:false}]},
+  options:R(baseOpts(v=>v+'%'),{plugins:{legend:legendBottom,tooltip:{external:externalTooltip(v=>v+'%')}},scales:{x:axisX,y:axisY(v=>v+'%')}})});
+
+B.dcOpp = el => new Chart(el,{type:'bar',data:{labels:D.dc.labels,datasets:[{label:'GWh',data:D.dc.val,__ttColor:PAL.violet,
+  backgroundColor:['#4a5568','#356fbd','#3f82d8','#22c3a6'],borderRadius:5,borderSkipped:false}]},
+  options:R(baseOpts(v=>v+' GWh'),{indexAxis:'y',scales:{x:axisY(v=>v+' GWh'),y:R(axisX,{ticks:{color:PAL.ink2,font:{size:11.5}}})}})});
+
+B.costIndex = el => new Chart(el,{type:'bar',data:{labels:D.costIndex.labels,datasets:[{label:'Indexed system cost',data:D.costIndex.val,__ttColor:PAL.orange,
+  backgroundColor:[PAL.aqua,PAL.blue,PAL.orange],borderRadius:5,borderSkipped:false}]},
+  options:R(baseOpts(v=>'index '+v),{scales:{x:axisX,y:axisY(v=>v)}})});
+
+B.supplyGap = el => new Chart(el,{type:'bar',data:{labels:D.supply.labels,datasets:[{label:'GWh',data:D.supply.val,__ttColor:PAL.blue,
+  backgroundColor:[PAL.blue,'#7a6ad0',PAL.red,'#4a5568'],borderRadius:5,borderSkipped:false}]},
+  options:R(baseOpts(v=>v+' GWh'),{scales:{x:axisX,y:axisY(v=>v+' GWh')}})});
+
+B.backlogTrend = el => new Chart(el,{type:'bar',data:{labels:D.backlog.years,datasets:[
+  {label:'Contracted backlog ($m)',data:D.backlog.val,backgroundColor:PAL.blue,__ttColor:PAL.blue,borderRadius:4,borderSkipped:false},
+  {label:'Order intake ($m)',data:D.backlog.intake,backgroundColor:PAL.aqua,__ttColor:PAL.aqua,borderRadius:4,borderSkipped:false}]},
+  options:R(baseOpts(v=>fmtM(v)),{plugins:{legend:legendBottom,tooltip:{external:externalTooltip(v=>fmtM(v))}},scales:{x:axisX,y:axisY(v=>'$'+(v/1000).toFixed(1)+'bn')}})});
+
+B.revChart = el => new Chart(el,{type:'bar',data:{labels:D.years,datasets:[{label:'Revenue ($m)',data:D.gs.rev,__ttColor:PAL.blue,
+  backgroundColor:splitFill(PAL.blue,D.estFrom,D.years.length),borderColor:PAL.blue,borderWidth:{top:0},borderRadius:4,borderSkipped:false}]},
+  options:R(baseOpts(v=>fmtM(v)),{scales:{x:axisX,y:axisY(v=>'$'+(v/1000).toFixed(1)+'bn')}})});
+
+B.marginChart = el => new Chart(el,{type:'line',data:{labels:D.years,datasets:[
+  {label:'Gross margin %',data:D.gs.gm,borderColor:PAL.blue,__ttColor:PAL.blue,backgroundColor:hexA(PAL.blue,.08),borderWidth:2.4,tension:.35,pointRadius:3,pointBackgroundColor:PAL.blue,fill:true},
+  {label:'Adj. EBITDA margin %',data:D.gs.ebitdaM,borderColor:PAL.aqua,__ttColor:PAL.aqua,borderWidth:2.4,tension:.35,pointRadius:3,pointBackgroundColor:PAL.aqua,fill:false}]},
+  options:R(baseOpts(v=>v.toFixed(1)+'%'),{plugins:{legend:legendBottom,tooltip:{external:externalTooltip(v=>v.toFixed(1)+'%')}},scales:{x:axisX,y:axisY(v=>v+'%')}})});
+
+B.ebitdaChart = el => new Chart(el,{type:'bar',data:{labels:D.years,datasets:[{label:'Adj. EBITDA ($m)',data:D.gs.ebitda,__ttColor:PAL.aqua,
+  backgroundColor:signColors(D.gs.ebitda),borderRadius:4,borderSkipped:false}]},
+  options:R(baseOpts(v=>fmtM(v)),{scales:{x:axisX,y:axisY(v=>fmtM(v))}})});
+
+B.fcfChart = el => new Chart(el,{type:'bar',data:{labels:D.years,datasets:[
+  {label:'FCF — GS base ($m)',data:D.gs.fcf,backgroundColor:PAL.aqua,__ttColor:PAL.aqua,borderRadius:3,borderSkipped:false},
+  {label:'FCF — UBS bear ($m)',data:D.ubs.fcf,backgroundColor:PAL.red,__ttColor:PAL.red,borderRadius:3,borderSkipped:false}]},
+  options:R(baseOpts(v=>fmtM(v)),{plugins:{legend:legendBottom,tooltip:{external:externalTooltip(v=>fmtM(v))}},scales:{x:axisX,y:axisY(v=>fmtM(v))}})});
+
+B.dispersion = el => new Chart(el,{type:'bar',data:{labels:['FY26E','FY27E','FY28E'],datasets:[
+  {label:'Goldman Sachs',data:D.gs.rev.slice(4,7),backgroundColor:PAL.blue,__ttColor:PAL.blue,borderRadius:4,borderSkipped:false},
+  {label:'UBS (bear)',data:D.ubs.rev.slice(4,7),backgroundColor:PAL.red,__ttColor:PAL.red,borderRadius:4,borderSkipped:false},
+  {label:'Morgan Stanley',data:D.ms.rev.slice(4,7),backgroundColor:PAL.aqua,__ttColor:PAL.aqua,borderRadius:4,borderSkipped:false}]},
+  options:R(baseOpts(v=>fmtM(v)),{plugins:{legend:legendBottom,tooltip:{external:externalTooltip(v=>fmtM(v))}},scales:{x:axisX,y:axisY(v=>'$'+(v/1000).toFixed(1)+'bn')}})});
+
+B.scissors = el => {
+  const idx=(a)=>a.map(v=>v==null?null:+(v/a[0]*100).toFixed(0));
+  const prodRev=[1181,2198,2648,2172,3271.6,3793.1,4217.9,4786.9,5505];
+  new Chart(el,{type:'line',data:{labels:D.years,datasets:[
+    {label:'Volume delivered (MWh)',data:idx(D.drivers.mwh),borderColor:PAL.blue,__ttColor:PAL.blue,borderWidth:2.6,tension:.3,pointRadius:2.5,fill:false},
+    {label:'ASP ($/kWh)',data:idx(D.drivers.asp),borderColor:PAL.red,__ttColor:PAL.red,borderWidth:2.6,tension:.3,pointRadius:2.5,fill:false},
+    {label:'Products revenue',data:idx(prodRev),borderColor:PAL.aqua,__ttColor:PAL.aqua,borderWidth:2.6,borderDash:[5,3],tension:.3,pointRadius:2.5,fill:false}]},
+    options:R(baseOpts(v=>'index '+v),{plugins:{legend:legendBottom,tooltip:{external:externalTooltip(v=>'index '+v)}},scales:{x:axisX,y:axisY(v=>v)}})});
+};
+
+B.mwhChart = el => new Chart(el,{type:'bar',data:{labels:D.years,datasets:[{label:'MWh delivered',data:D.drivers.mwh,__ttColor:PAL.blue,
+  backgroundColor:splitFill(PAL.blue,D.estFrom,D.years.length),borderRadius:3,borderSkipped:false}]},
+  options:R(baseOpts(v=>v.toLocaleString()+' MWh'),{scales:{x:axisX,y:axisY(v=>(v/1000)+'k')}})});
+
+B.aspChart = el => new Chart(el,{type:'line',data:{labels:D.years,datasets:[{label:'ASP ($/kWh)',data:D.drivers.asp,borderColor:PAL.orange,__ttColor:PAL.orange,backgroundColor:hexA(PAL.orange,.1),borderWidth:2.6,tension:.3,pointRadius:3,pointBackgroundColor:PAL.orange,fill:true}]},
+  options:R(baseOpts(v=>'$'+v.toFixed(0)+'/kWh'),{scales:{x:axisX,y:axisY(v=>'$'+v)}})});
+
+B.baseChart = el => new Chart(el,{type:'bar',data:{labels:D.years,datasets:[{label:'Cumulative GWh',data:D.drivers.baseGWh,__ttColor:PAL.violet,
+  backgroundColor:splitFill(PAL.violet,D.estFrom,D.years.length),borderRadius:3,borderSkipped:false}]},
+  options:R(baseOpts(v=>v+' GWh'),{scales:{x:axisX,y:axisY(v=>v+' GWh')}})});
+
+B.iraChart = el => new Chart(el,{type:'bar',data:{labels:D.years,datasets:[{label:'IRA 45X credit to FLNC ($m)',data:D.drivers.ira,backgroundColor:PAL.green,__ttColor:PAL.green,borderRadius:3,borderSkipped:false}]},
+  options:R(baseOpts(v=>fmtM(v)),{scales:{x:R(axisX,{ticks:{color:PAL.muted,font:{size:10}}}),y:axisY(v=>'$'+v+'m')}})});
+
+B.scenarioLadder = el => new Chart(el,{type:'bar',data:{labels:D.scenario.labels,datasets:[{label:'MS scenario PT',data:D.scenario.ms,__ttColor:PAL.blue,
+  backgroundColor:[PAL.bull,PAL.neutral,PAL.red],borderRadius:5,borderSkipped:false}]},
+  options:R(baseOpts(v=>'$'+v),{indexAxis:'y',plugins:{legend:{display:false},tooltip:{external:externalTooltip(v=>'$'+v.toFixed(0))}},scales:{x:R(axisY(v=>'$'+v),{min:0}),y:R(axisX,{ticks:{color:PAL.ink2,font:{size:12}}})}}),plugins:[vRef(D.spot,'spot $15.16',PAL.ink)]});
+
+B.peerVal = el => new Chart(el,{type:'bar',data:{labels:D.peers.labels,datasets:[{label:'FY28e EV/Sales (×)',data:D.peers.val,__ttColor:PAL.blue,
+  backgroundColor:D.peers.labels.map(l=>l.includes('FLNC')?PAL.orange:PAL.blue),borderRadius:5,borderSkipped:false}]},
+  options:R(baseOpts(v=>v.toFixed(2)+'×'),{indexAxis:'y',scales:{x:axisY(v=>v+'×'),y:R(axisX,{ticks:{color:PAL.ink2,font:{size:12}}})}})});
+
+B.geoPipe = el => new Chart(el,{type:'doughnut',data:{labels:D.geo.labels,datasets:[{data:D.geo.val,backgroundColor:[PAL.blue,PAL.aqua,PAL.yellow,'#4a5568'],borderColor:PAL.surface,borderWidth:2,__ttColor:PAL.blue}]},
+  options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:R(legendBottom,{}),tooltip:{external:externalTooltip(v=>v+'%')}}}});
+
+B.ptChart = el => {
+  const rc={buy:PAL.bull,hold:PAL.neutral,sell:PAL.red};
+  new Chart(el,{type:'bar',data:{labels:D.pts.map(p=>p.b),datasets:[{label:'Price target',data:D.pts.map(p=>p.pt),__ttColor:PAL.blue,
+    backgroundColor:D.pts.map(p=>rc[p.r]),borderRadius:4,borderSkipped:false}]},
+    options:R(baseOpts(v=>'$'+v),{indexAxis:'y',plugins:{legend:{display:false},tooltip:{external:externalTooltip(v=>'$'+v.toFixed(v%1?2:0))}},scales:{x:R(axisY(v=>'$'+v),{min:0}),y:R(axisX,{ticks:{color:PAL.ink2,font:{size:11.5}}})}}),plugins:[vRef(D.spot,'spot $15.16',PAL.ink)]});
+};
+
+/* ---------- footprint map tooltip ---------- */
+function wireMap(){
+  const tip=document.getElementById('mapTip'), wrap=document.getElementById('usmap');
+  if(!tip||!wrap) return;
+  wrap.querySelectorAll('.pin').forEach(p=>{
+    p.addEventListener('mousemove',e=>{
+      const r=wrap.getBoundingClientRect();
+      tip.innerHTML='<b>'+p.dataset.n+'</b><br>'+p.dataset.d;
+      tip.style.opacity=1;
+      let x=e.clientX-r.left+14, y=e.clientY-r.top+12;
+      if(x+250>r.width) x=e.clientX-r.left-250;
+      tip.style.left=x+'px'; tip.style.top=y+'px';
+    });
+    p.addEventListener('mouseleave',()=>tip.style.opacity=0);
+  });
+}
+
+/* ---------- boot ---------- */
+function buildAllCharts(){
+  document.querySelectorAll('canvas[data-chart]').forEach(el=>{
+    const id=el.dataset.chart; if(built[id]) return; built[id]=1;
+    const fn=chartBuilders[id]; if(fn){ try{ fn(el); }catch(e){ console.error('chart',id,e); } }
+  });
+}
+function fireAllCounters(){
+  document.querySelectorAll('[data-target]').forEach(el=>{ if(el.dataset.done) return; el.dataset.done=1; animateCounter(el); });
+}
+function build(){
+  // Build everything immediately (robust across browsers where IntersectionObserver may not fire),
+  // then keep IO as progressive enhancement for any late-added nodes.
+  try{ buildAllCharts(); }catch(e){ console.error(e); }
+  try{ fireAllCounters(); }catch(e){ console.error(e); }
+  try{ observeAll(); }catch(e){}
+  try{ wireMap(); }catch(e){ console.error(e); }
+  try{ loadTV(); }catch(e){ console.error(e); }
+  onScroll();
+  // If loaded in a hidden/background tab, rAF-driven chart animations are throttled; force a
+  // static draw so charts are painted for when the tab becomes visible. No-op for visible tabs.
+  setTimeout(()=>{
+    if(document.visibilityState!=='visible'){
+      document.querySelectorAll('canvas[data-chart]').forEach(c=>{const ch=window.Chart&&Chart.getChart(c); if(ch){ch.options.animation=false; ch.update('none');}});
+    }
+  },1400);
+}
+if(document.readyState!=='loading') build(); else document.addEventListener('DOMContentLoaded',build);
+</script>
+</body>
+</html>
